@@ -24,8 +24,14 @@ Nothing is published from a plain push to `main`, and nobody tags or uploads by 
 | `feat:` | minor |
 | `feat!:` or a `BREAKING CHANGE:` footer | major, or minor while the version is below 1.0.0 |
 
-`docs:`, `chore:`, `test:` and `refactor:` do not trigger a release on their own. Move to 1.0.0 deliberately with a
-`Release-As: 1.0.0` commit footer.
+`docs:`, `chore:`, `test:` and `refactor:` do not trigger a release on their own.
+
+The 1.0 line starts as release candidates (`versioning: prerelease`, `prerelease-type: rc` in
+`release-please-config.json`): the first release is `1.0.0-rc.1` (forced with a `Release-As: 1.0.0-rc.1` commit
+footer), later releasable commits bump to `1.0.0-rc.2` and so on, and GitHub releases are marked as prereleases. The
+tag is `v1.0.0-rc.1`; PyPI normalizes the version to `1.0.0rc1`, so `pip install hsrcpay` skips it unless
+`--pre` or `hsrcpay==1.0.0rc1` is used. Ship the final version with a `Release-As: 1.0.0` footer and remove the
+three prerelease keys from the config.
 
 ## One-time setup
 

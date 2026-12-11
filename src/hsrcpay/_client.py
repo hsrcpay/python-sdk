@@ -9,21 +9,61 @@ from ._http import AsyncHttp, HttpConfig, SyncHttp
 from ._keys import KeyKind, detect_key_kind
 from ._version import __version__
 from .resources import (
+    AccountResource,
+    AsyncAccountResource,
+    AsyncBillingSettingsResource,
+    AsyncCharges,
     AsyncCheckoutSessions,
     AsyncCustomers,
+    AsyncDisputes,
+    AsyncEntitlements,
+    AsyncFeatures,
+    AsyncInvoices,
+    AsyncMeterEvents,
+    AsyncMeters,
     AsyncPaymentLinks,
+    AsyncPaymentMethods,
+    AsyncPaymentProviderConfigs,
+    AsyncPaymentProviders,
     AsyncPayments,
+    AsyncPrices,
+    AsyncProducts,
     AsyncPublicCheckoutSessions,
     AsyncPublicPayments,
     AsyncRefunds,
+    AsyncReports,
+    AsyncRoutingPlans,
+    AsyncRoutingPolicyResource,
+    AsyncSearch,
+    AsyncSubscriptions,
+    AsyncTransactions,
     AsyncWebhooks,
+    BillingSettingsResource,
+    Charges,
     CheckoutSessions,
     Customers,
+    Disputes,
+    Entitlements,
+    Features,
+    Invoices,
+    MeterEvents,
+    Meters,
     PaymentLinks,
+    PaymentMethods,
+    PaymentProviderConfigs,
+    PaymentProviders,
     Payments,
+    Prices,
+    Products,
     PublicCheckoutSessions,
     PublicPayments,
     Refunds,
+    Reports,
+    RoutingPlans,
+    RoutingPolicyResource,
+    Search,
+    Subscriptions,
+    Transactions,
     Webhooks,
 )
 
@@ -110,13 +150,37 @@ class HsrcpayClient:
             max_retries=max_retries,
             retry_delay=retry_delay,
         )
-        self._http = SyncHttp(config, http_client)
-        self.payments = Payments(self._http)
-        self.refunds = Refunds(self._http)
-        self.customers = Customers(self._http)
-        self.checkout_sessions = CheckoutSessions(self._http)
-        self.payment_links = PaymentLinks(self._http)
-        self.webhooks = Webhooks(self._http)
+        http = self._http = SyncHttp(config, http_client)
+        # Payments
+        self.payments = Payments(http)
+        self.charges = Charges(http)
+        self.refunds = Refunds(http)
+        self.disputes = Disputes(http)
+        self.transactions = Transactions(http)
+        self.routing_plans = RoutingPlans(http)
+        self.routing_policy = RoutingPolicyResource(http)
+        self.payment_methods = PaymentMethods(http)
+        self.payment_providers = PaymentProviders(http)
+        self.payment_provider_configs = PaymentProviderConfigs(http)
+        # Customers and catalog
+        self.customers = Customers(http)
+        self.products = Products(http)
+        self.prices = Prices(http)
+        self.checkout_sessions = CheckoutSessions(http)
+        self.payment_links = PaymentLinks(http)
+        # Billing
+        self.subscriptions = Subscriptions(http)
+        self.invoices = Invoices(http)
+        self.billing_settings = BillingSettingsResource(http)
+        self.features = Features(http)
+        self.entitlements = Entitlements(http)
+        self.meters = Meters(http)
+        self.meter_events = MeterEvents(http)
+        # Account
+        self.account = AccountResource(http)
+        self.webhooks = Webhooks(http)
+        self.reports = Reports(http)
+        self.search = Search(http)
 
     def close(self) -> None:
         self._http.close()
@@ -152,13 +216,37 @@ class AsyncHsrcpayClient:
             max_retries=max_retries,
             retry_delay=retry_delay,
         )
-        self._http = AsyncHttp(config, http_client)
-        self.payments = AsyncPayments(self._http)
-        self.refunds = AsyncRefunds(self._http)
-        self.customers = AsyncCustomers(self._http)
-        self.checkout_sessions = AsyncCheckoutSessions(self._http)
-        self.payment_links = AsyncPaymentLinks(self._http)
-        self.webhooks = AsyncWebhooks(self._http)
+        http = self._http = AsyncHttp(config, http_client)
+        # Payments
+        self.payments = AsyncPayments(http)
+        self.charges = AsyncCharges(http)
+        self.refunds = AsyncRefunds(http)
+        self.disputes = AsyncDisputes(http)
+        self.transactions = AsyncTransactions(http)
+        self.routing_plans = AsyncRoutingPlans(http)
+        self.routing_policy = AsyncRoutingPolicyResource(http)
+        self.payment_methods = AsyncPaymentMethods(http)
+        self.payment_providers = AsyncPaymentProviders(http)
+        self.payment_provider_configs = AsyncPaymentProviderConfigs(http)
+        # Customers and catalog
+        self.customers = AsyncCustomers(http)
+        self.products = AsyncProducts(http)
+        self.prices = AsyncPrices(http)
+        self.checkout_sessions = AsyncCheckoutSessions(http)
+        self.payment_links = AsyncPaymentLinks(http)
+        # Billing
+        self.subscriptions = AsyncSubscriptions(http)
+        self.invoices = AsyncInvoices(http)
+        self.billing_settings = AsyncBillingSettingsResource(http)
+        self.features = AsyncFeatures(http)
+        self.entitlements = AsyncEntitlements(http)
+        self.meters = AsyncMeters(http)
+        self.meter_events = AsyncMeterEvents(http)
+        # Account
+        self.account = AsyncAccountResource(http)
+        self.webhooks = AsyncWebhooks(http)
+        self.reports = AsyncReports(http)
+        self.search = AsyncSearch(http)
 
     async def close(self) -> None:
         await self._http.close()

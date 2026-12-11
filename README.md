@@ -4,8 +4,9 @@
 [![CI](https://github.com/hsrcpay/python-sdk/actions/workflows/ci.yaml/badge.svg)](https://github.com/hsrcpay/python-sdk/actions/workflows/ci.yaml)
 [![License](https://img.shields.io/badge/license-HSRCPAY%20API%20Client-blue)](./LICENSE)
 
-The official Python SDK for [HSRCPay](https://hsrcpay.com): payments, refunds, customers, hosted checkout, payment
-links and webhooks, with typed requests and responses and both sync and asyncio clients.
+The official Python SDK for [HSRCPay](https://hsrcpay.com): payments, disputes, routing, customers, catalog,
+subscriptions, invoices, metering, entitlements, reports and webhooks, with typed requests and responses and both sync
+and asyncio clients. It mirrors the Node SDK (`@hsrcpay/sdk`) endpoint for endpoint.
 
 ## Install
 
@@ -62,11 +63,34 @@ asyncio.run(main())
 | Resource | Methods |
 |---|---|
 | `payments` | `create`, `retrieve`, `list`, `confirm`, `capture`, `cancel`, `refund`, `accept`, `methods`, `timeline` |
+| `charges` | `list`, `retrieve` |
 | `refunds` | `retrieve`, `list` |
-| `customers` (+ `addresses`) | `create`, `retrieve`, `list`, `update`, `delete`; `addresses.create`, `update`, `mark_primary`, `delete` |
+| `disputes` | `list`, `retrieve`, `update`, `accept`, `create_test`, `close_test` |
+| `transactions` | `list`, `retrieve` |
+| `routing_plans` | `list`, `retrieve` |
+| `routing_policy` (+ `versions`) | `retrieve`, `save`, `disable`, `simulate`; `versions.list` |
+| `payment_methods` | `create`, `list`, `retrieve`, `delete`, `attach`, `detach` |
+| `payment_providers` | `list`, `retrieve` |
+| `payment_provider_configs` (+ `fee_rules`) | `list`, `create`, `retrieve`, `update`, `delete`, `routing`; `fee_rules.list`, `create`, `update`, `delete`, `options` |
+| `customers` (+ `addresses`, `credits`, `entitlements`) | `create`, `retrieve`, `list`, `update`, `delete`; addresses, customer credits (`balance`, `transactions`, `issue`, `apply`, `adjust`), entitlements (`active`, `grants`, `credit_ledger`) |
+| `products` (+ `prices`, `features`) | `create`, `retrieve`, `list`, `update`, `update_status`, `usage`, `delete`; product prices and features |
+| `prices` | `list`, `retrieve` |
+| `features` | `create`, `list`, `retrieve`, `update`, `archive` |
+| `entitlements` | `check` |
 | `checkout_sessions` | `create`, `retrieve`, `list`, `update`, `expire`, `search` |
 | `payment_links` | `create`, `retrieve`, `list`, `update`, `archive`, `open`, `stats` |
+| `subscriptions` (+ `changes`) | `create`, `list`, `retrieve`, `update`, `cancel`, `resume`; `changes.list`, `schedule`, `preview`, `cancel` |
+| `invoices` (+ `lines`) | `create`, `list`, `retrieve`, `update`, `delete`, `finalize`, `mark_paid`, `mark_uncollectible`, `void`; `lines.add`, `update`, `remove` |
+| `billing_settings` | `retrieve`, `update` |
+| `meters` / `meter_events` | `create`, `list`, `retrieve`, `update`, `deactivate`, `reactivate`, `event_summaries`; `meter_events.ingest` (one event or a batch of up to 500) |
+| `account` (+ `settings`, `activity`) | `retrieve`, `update`; `settings.retrieve`, `update`, `audit`; `activity.list` |
+| `reports` | `payments_summary`, `export` |
+| `search` | `query` |
 | `webhooks` (+ `deliveries`) | `list`, `create`, `retrieve`, `update`, `delete`, `secret`; `deliveries.list`, `retrieve` |
+
+Python naming notes: `from` is a keyword, so date ranges take `from_=` (sent as `from`). A payment provider config's
+`options` field is `provider_options=` (sent as `options`), because `options=` is the per-request options argument on
+every method.
 
 `HsrcpayPublicClient` / `AsyncHsrcpayPublicClient` (publishable key, safe for client apps):
 
@@ -74,8 +98,6 @@ asyncio.run(main())
 |---|---|
 | `checkout_sessions` | `retrieve_by_token`, `update_amount`, `prepare` |
 | `payments` | `retrieve`, `confirm`, `methods`, `timeline` |
-
-More resources (products, prices, subscriptions, invoices, metering) follow the Node SDK and land in later releases.
 
 ## Errors
 

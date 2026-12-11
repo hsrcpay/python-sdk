@@ -6,6 +6,9 @@
       "package-name": "hsrcpay",
       "include-component-in-tag": false,
       "bump-minor-pre-major": true,
+      "versioning": "prerelease",
+      "prerelease": true,
+      "prerelease-type": "rc",
       "changelog-path": "CHANGELOG.md",
       "extra-files": ["src/hsrcpay/_version.py"],
       "changelog-sections": [

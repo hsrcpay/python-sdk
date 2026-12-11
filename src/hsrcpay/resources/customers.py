@@ -16,6 +16,8 @@ from ..types import (
     UpdateCustomerAddressParams,
     UpdateCustomerParams,
 )
+from .customer_credits import AsyncCustomerCredits, CustomerCredits
+from .entitlements import AsyncCustomerEntitlements, CustomerEntitlements
 
 
 def _create(params: CreateCustomerParams, options: RequestOptions | None) -> Request:
@@ -70,6 +72,8 @@ class Customers(SyncResource):
     def __init__(self, http: SyncHttp) -> None:
         super().__init__(http)
         self.addresses = CustomerAddresses(http)
+        self.credits = CustomerCredits(http)
+        self.entitlements = CustomerEntitlements(http)
 
     def create(self, *, options: RequestOptions | None = None, **params: Unpack[CreateCustomerParams]) -> Customer:
         return cast(Customer, self._http.data(_create(params, options)))
@@ -126,6 +130,8 @@ class AsyncCustomers(AsyncResource):
     def __init__(self, http: AsyncHttp) -> None:
         super().__init__(http)
         self.addresses = AsyncCustomerAddresses(http)
+        self.credits = AsyncCustomerCredits(http)
+        self.entitlements = AsyncCustomerEntitlements(http)
 
     async def create(
         self, *, options: RequestOptions | None = None, **params: Unpack[CreateCustomerParams]

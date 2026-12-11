@@ -1,0 +1,70 @@
+name: Release
+
+# main stays CI only. release-please keeps one "release PR" up to date from the conventional commits
+# (version bump in src/hsrcpay/_version.py + CHANGELOG.md). Merging that PR creates the vX.Y.Z tag and GitHub
+# release, and the jobs below run in the same workflow because tags made with GITHUB_TOKEN trigger nothing else.
+on:
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v5
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  build:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+      - uses: astral-sh/setup-uv@v7
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - run: uv run pytest
+      - run: uv build
+      - name: Check the version matches the tag
+        run: |
+          version="$(uv run --no-sync python -c 'import hsrcpay; print(hsrcpay.__version__)')"
+          test "v${version}" = "${{ needs.release-please.outputs.tag_name }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    # PyPI Trusted Publishing: PyPI trusts this workflow and environment through OIDC, so no token is stored.
+    needs: [release-please, build]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/hsrcpay/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

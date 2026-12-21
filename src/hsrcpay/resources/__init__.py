@@ -31,6 +31,8 @@ from .routing import AsyncRoutingPlans, AsyncRoutingPolicyResource, RoutingPlans
 from .search import AsyncSearch, Search
 from .subscriptions import AsyncSubscriptions, Subscriptions
 from .transactions import AsyncTransactions, Transactions
+from .wallet_gift_codes import AsyncWalletGiftCodes, WalletGiftCodes
+from .wallets import AsyncWallets, Wallets
 from .webhooks import AsyncWebhooks, Webhooks
 
 __all__ = [
@@ -62,6 +64,8 @@ __all__ = [
     "AsyncSearch",
     "AsyncSubscriptions",
     "AsyncTransactions",
+    "AsyncWalletGiftCodes",
+    "AsyncWallets",
     "AsyncWebhooks",
     "BillingSettingsResource",
     "Charges",
@@ -89,5 +93,7 @@ __all__ = [
     "Search",
     "Subscriptions",
     "Transactions",
+    "WalletGiftCodes",
+    "Wallets",
     "Webhooks",
 ]

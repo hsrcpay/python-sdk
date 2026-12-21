@@ -50,6 +50,9 @@ PaymentStatus = Literal[
     "EXPIRED",
 ]
 PreferredMethodKind = Literal["card", "wallet", "bank_debit", "bank_transfer", "crypto"]
+PaymentPurpose = Literal["payment", "wallet_top_up"]
+#: ``original``: back to the card or method that paid, and to the wallet for its part. ``wallet``: as wallet balance.
+RefundTarget = Literal["original", "wallet"]
 RefundReason = Literal["DEFAULT", "CUSTOMER_REQUEST", "RESTOCK", "FRAUD", "OTHER"]
 
 
@@ -82,6 +85,8 @@ class CreatePaymentParams(TypedDict, total=False):
     #: 1 to 64; needs ``preferences.capture`` automatic or unset.
     installments: int
     metadata: Metadata
+    #: Fills this wallet with ``amount`` once the payment succeeds.
+    top_up_wallet_id: str
     #: Owning account; defaults to the account of the API key.
     account_id: str
 
@@ -137,7 +142,21 @@ class RefundDestination(TypedDict):
     memo: NotRequired[str]
 
 
+class ApplyWalletParams(TypedDict):
+    wallet_id: str
+    #: What the wallet pays, minor units. As much as it has, up to the payment amount, when omitted.
+    amount: NotRequired[int]
+    #: Pays the whole payment with the wallet now. Refused when the wallet does not cover it.
+    confirm: NotRequired[bool]
+
+
 class RefundPaymentParams(TypedDict, total=False):
+    #: Minor units. Everything not refunded yet when omitted.
+    amount: int
+    #: ``original`` by default.
+    refund_to: RefundTarget
+    #: The wallet that gets the money, with ``refund_to="wallet"``. Defaults to the wallet that paid a part.
+    wallet_id: str
     reason: RefundReason
     reason_other: str
     metadata: Metadata
@@ -168,6 +187,13 @@ class Payment(TypedDict, total=False):
     updated_at: str
     checkout_session_id: str | None
     installments: int | None
+    #: Sum of completed refunds.
+    refunded_amount: int
+    purpose: PaymentPurpose
+    #: The wallet that pays a part of this payment, or the wallet a top-up fills.
+    wallet_id: str | None
+    #: The part paid from the wallet; the rest is charged to the payment method. 0 for a top-up.
+    wallet_amount: int
     preferences: PaymentPreferences
     #: What the customer does next while the payment is ``REQUIRES_ACTION``: ``three_ds_form``, ``redirect``, ``qr``
     #: or ``push_transfer``.
@@ -202,7 +228,12 @@ class ListRefundsParams(PageParams, total=False):
 class Refund(TypedDict, total=False):
     object: Literal["refund"]
     id: str
-    charge_id: str
+    #: ``None`` for the part of a payment a wallet paid.
+    charge_id: str | None
+    payment_id: str | None
+    target: RefundTarget
+    #: The wallet that got the money.
+    wallet_id: str | None
     #: ``CREATED``, ``PROCESSING``, ``COMPLETED`` or ``FAILED``.
     status: str
     reason: str
@@ -323,6 +354,11 @@ class CreateCheckoutSessionParams(TypedDict, total=False):
     metadata: Metadata
     #: ISO-8601 string.
     expires_at: str
+    #: 1 to 5 wallets the payer may pay with. Attach only wallets of the customer you signed in: whoever opens the
+    #: session can spend them.
+    wallet_ids: list[str]
+    #: Fills this wallet with ``amount`` once the session is paid. Not with ``line_items`` or ``wallet_ids``.
+    top_up_wallet_id: str
     account_id: str
 
 

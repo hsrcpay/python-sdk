@@ -6,8 +6,9 @@ from typing_extensions import Unpack
 
 from .._errors import HsrcpayValidationError
 from .._http import Request, RequestOptions, path_id
-from .._resource import AsyncResource, SyncResource, check_metadata, opts, split_account
+from .._resource import AsyncResource, SyncResource, check_metadata, opts, require, split_account
 from ..types import (
+    ApplyWalletParams,
     ConfirmedPayment,
     ConfirmPaymentParams,
     CreatePaymentParams,
@@ -18,6 +19,7 @@ from ..types import (
     RefundPaymentParams,
     RetrievePaymentParams,
 )
+from .wallets import check_positive
 
 
 def _create(params: CreatePaymentParams, options: RequestOptions | None) -> Request:
@@ -38,6 +40,22 @@ def _confirm(payment_id: str, params: ConfirmPaymentParams, options: RequestOpti
         raise HsrcpayValidationError("payments.confirm params", ["payment_method: required"])
     path = f"/v1/payments/{path_id(payment_id, 'payment_id')}/confirm"
     return Request("POST", path, body=dict(params), honors_idempotency_key=True, options=opts(options))
+
+
+def _apply_wallet(payment_id: str, params: ApplyWalletParams, options: RequestOptions | None) -> Request:
+    label = "payments.apply_wallet params"
+    require(params, label, "wallet_id")
+    check_positive(label, amount=params.get("amount"))
+    return _action(payment_id, "wallet", options, dict(params))
+
+
+def _remove_wallet(payment_id: str, options: RequestOptions | None) -> Request:
+    return Request("DELETE", f"/v1/payments/{path_id(payment_id, 'payment_id')}/wallet", options=opts(options))
+
+
+def _refund(payment_id: str, params: RefundPaymentParams, options: RequestOptions | None) -> Request:
+    check_positive("payments.refund params", amount=params.get("amount"))
+    return _action(payment_id, "refund", options, dict(params))
 
 
 def _action(payment_id: str, action: str, options: RequestOptions | None, body: Any = None) -> Request:
@@ -79,8 +97,18 @@ class Payments(SyncResource):
     def refund(
         self, payment_id: str, *, options: RequestOptions | None = None, **params: Unpack[RefundPaymentParams]
     ) -> Payment:
-        """Refunds a succeeded payment in full. Crypto refunds take a ``destination``."""
-        return cast(Payment, self._http.data(_action(payment_id, "refund", options, dict(params))))
+        """Refunds all of a succeeded payment, or ``amount`` of it. Crypto refunds take a ``destination``."""
+        return cast(Payment, self._http.data(_refund(payment_id, params, options)))
+
+    def apply_wallet(
+        self, payment_id: str, *, options: RequestOptions | None = None, **params: Unpack[ApplyWalletParams]
+    ) -> Payment:
+        """Holds an amount of a wallet for the payment; the rest is charged to a payment method on ``confirm``."""
+        return cast(Payment, self._http.data(_apply_wallet(payment_id, params, options)))
+
+    def remove_wallet(self, payment_id: str, *, options: RequestOptions | None = None) -> Payment:
+        """Frees the held amount; the whole payment is left to charge."""
+        return cast(Payment, self._http.data(_remove_wallet(payment_id, options)))
 
     def accept(self, payment_id: str, *, options: RequestOptions | None = None) -> Payment:
         """Accepts the received funds of a crypto payment in ``REQUIRES_REVIEW``; the payment succeeds."""
@@ -130,7 +158,15 @@ class AsyncPayments(AsyncResource):
     async def refund(
         self, payment_id: str, *, options: RequestOptions | None = None, **params: Unpack[RefundPaymentParams]
     ) -> Payment:
-        return cast(Payment, await self._http.data(_action(payment_id, "refund", options, dict(params))))
+        return cast(Payment, await self._http.data(_refund(payment_id, params, options)))
+
+    async def apply_wallet(
+        self, payment_id: str, *, options: RequestOptions | None = None, **params: Unpack[ApplyWalletParams]
+    ) -> Payment:
+        return cast(Payment, await self._http.data(_apply_wallet(payment_id, params, options)))
+
+    async def remove_wallet(self, payment_id: str, *, options: RequestOptions | None = None) -> Payment:
+        return cast(Payment, await self._http.data(_remove_wallet(payment_id, options)))
 
     async def accept(self, payment_id: str, *, options: RequestOptions | None = None) -> Payment:
         return cast(Payment, await self._http.data(_action(payment_id, "accept", options)))

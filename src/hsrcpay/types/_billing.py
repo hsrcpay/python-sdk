@@ -33,6 +33,8 @@ class CreateSubscriptionParams(TypedDict):
     items: list[SubscriptionItemInput]
     account_id: NotRequired[str]
     payment_method_id: NotRequired[str | None]
+    #: Invoices are paid from this wallet first; the payment method pays the rest.
+    wallet_id: NotRequired[str | None]
     metadata: NotRequired[Metadata]
     trial_period_days: NotRequired[int | None]
     collection_behavior: NotRequired[InvoiceCollectionBehavior | None]
@@ -47,6 +49,8 @@ class ListSubscriptionsParams(PageParams, total=False):
 
 class UpdateSubscriptionParams(TypedDict, total=False):
     payment_method_id: str | None
+    #: ``None`` removes it.
+    wallet_id: str | None
     metadata: Metadata
     collection_behavior: InvoiceCollectionBehavior | None
     days_until_due: int | None
@@ -95,6 +99,7 @@ class Subscription(TypedDict, total=False):
     account_id: str
     customer_id: str
     payment_method_id: str | None
+    wallet_id: str | None
     currency: Currency
     status: SubscriptionStatus
     start_date: str
@@ -297,6 +302,19 @@ class Invoice(TypedDict, total=False):
     created_at: str
     updated_at: str
     lines: list[InvoiceLineItem]
+
+
+class PayInvoiceParams(TypedDict, total=False):
+    #: Pay from this wallet first; the subscription's own when omitted. The saved payment method pays the rest.
+    wallet_id: str
+    account_id: str
+
+
+class InvoicePayment(TypedDict, total=False):
+    invoice: Invoice
+    charged: bool
+    payment_id: str | None
+    failure_code: str | None
 
 
 # ---------- billing settings ----------

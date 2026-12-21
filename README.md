@@ -62,7 +62,7 @@ asyncio.run(main())
 
 | Resource | Methods |
 |---|---|
-| `payments` | `create`, `retrieve`, `list`, `confirm`, `capture`, `cancel`, `refund`, `accept`, `methods`, `timeline` |
+| `payments` | `create`, `retrieve`, `list`, `confirm`, `capture`, `cancel`, `refund`, `apply_wallet`, `remove_wallet`, `accept`, `methods`, `timeline` |
 | `charges` | `list`, `retrieve` |
 | `refunds` | `retrieve`, `list` |
 | `disputes` | `list`, `retrieve`, `update`, `accept`, `create_test`, `close_test` |
@@ -73,6 +73,8 @@ asyncio.run(main())
 | `payment_providers` | `list`, `retrieve` |
 | `payment_provider_configs` (+ `fee_rules`) | `list`, `create`, `retrieve`, `update`, `delete`, `routing`; `fee_rules.list`, `create`, `update`, `delete`, `options` |
 | `customers` (+ `addresses`, `credits`, `entitlements`) | `create`, `retrieve`, `list`, `update`, `delete`; addresses, customer credits (`balance`, `transactions`, `issue`, `apply`, `adjust`), entitlements (`active`, `grants`, `credit_ledger`) |
+| `wallets` (+ `transactions`, `grants`, `holds`, `auto_top_up`) | `create`, `retrieve`, `list`, `update`, `freeze`, `unfreeze`, `archive`, `credit`, `debit`, `redeem`, `transfer_credits`, `statement`; `transactions.list`, `reverse`; `grants.list`; `holds.create`, `retrieve`, `list`, `capture`, `release`; `auto_top_up.retrieve`, `update`, `delete` |
+| `wallet_gift_codes` | `create`, `list`, `disable` |
 | `products` (+ `prices`, `features`) | `create`, `retrieve`, `list`, `update`, `update_status`, `usage`, `delete`; product prices and features |
 | `prices` | `list`, `retrieve` |
 | `features` | `create`, `list`, `retrieve`, `update`, `archive` |
@@ -80,13 +82,15 @@ asyncio.run(main())
 | `checkout_sessions` | `create`, `retrieve`, `list`, `update`, `expire`, `search` |
 | `payment_links` | `create`, `retrieve`, `list`, `update`, `archive`, `open`, `stats` |
 | `subscriptions` (+ `changes`) | `create`, `list`, `retrieve`, `update`, `cancel`, `resume`; `changes.list`, `schedule`, `preview`, `cancel` |
-| `invoices` (+ `lines`) | `create`, `list`, `retrieve`, `update`, `delete`, `finalize`, `mark_paid`, `mark_uncollectible`, `void`; `lines.add`, `update`, `remove` |
+| `invoices` (+ `lines`) | `create`, `list`, `retrieve`, `update`, `delete`, `finalize`, `pay`, `mark_paid`, `mark_uncollectible`, `void`; `lines.add`, `update`, `remove` |
 | `billing_settings` | `retrieve`, `update` |
 | `meters` / `meter_events` | `create`, `list`, `retrieve`, `update`, `deactivate`, `reactivate`, `event_summaries`; `meter_events.ingest` (one event or a batch of up to 500) |
 | `account` (+ `settings`, `activity`) | `retrieve`, `update`; `settings.retrieve`, `update`, `audit`; `activity.list` |
 | `reports` | `payments_summary`, `export` |
 | `search` | `query` |
 | `webhooks` (+ `deliveries`) | `list`, `create`, `retrieve`, `update`, `delete`, `secret`; `deliveries.list`, `retrieve` |
+
+Wallets, top-ups, split payments and refunds to a wallet: [docs/wallets.md](docs/wallets.md).
 
 Python naming notes: `from` is a keyword, so date ranges take `from_=` (sent as `from`). A payment provider config's
 `options` field is `provider_options=` (sent as `options`), because `options=` is the per-request options argument on
@@ -96,7 +100,7 @@ every method.
 
 | Resource | Methods |
 |---|---|
-| `checkout_sessions` | `retrieve_by_token`, `update_amount`, `prepare` |
+| `checkout_sessions` | `retrieve_by_token`, `update_amount`, `prepare`, `use_wallet` |
 | `payments` | `retrieve`, `confirm`, `methods`, `timeline` |
 
 ## Errors

@@ -11,8 +11,10 @@ from ..types import (
     Invoice,
     InvoiceLineItem,
     InvoiceLineItemParams,
+    InvoicePayment,
     ListInvoicesParams,
     Page,
+    PayInvoiceParams,
     UpdateInvoiceLineItemParams,
     UpdateInvoiceParams,
 )
@@ -41,6 +43,11 @@ def _add_line(invoice_id: str, params: InvoiceLineItemParams, options: RequestOp
 
 def _action(invoice_id: str, action: str, options: RequestOptions | None) -> Request:
     return Request("POST", f"{_path(invoice_id)}/{action}", options=opts(options))
+
+
+def _pay(invoice_id: str, params: PayInvoiceParams, options: RequestOptions | None) -> Request:
+    query, body = split_account(params)
+    return Request("POST", f"{_path(invoice_id)}/pay", query=query, body=body, options=opts(options))
 
 
 class InvoiceLines(SyncResource):
@@ -118,6 +125,12 @@ class Invoices(SyncResource):
         """Locks a draft: it becomes ``open`` and gets a number."""
         return cast(Invoice, self._http.data(_action(invoice_id, "finalize", options)))
 
+    def pay(
+        self, invoice_id: str, *, options: RequestOptions | None = None, **params: Unpack[PayInvoiceParams]
+    ) -> InvoicePayment:
+        """Charges an open invoice now. A declined charge is not an error: ``charged`` is ``False``."""
+        return cast(InvoicePayment, self._http.data(_pay(invoice_id, params, options)))
+
     def mark_paid(self, invoice_id: str, *, options: RequestOptions | None = None) -> Invoice:
         """Records a payment collected outside HSRCPay."""
         return cast(Invoice, self._http.data(_action(invoice_id, "mark-paid", options)))
@@ -158,6 +171,11 @@ class AsyncInvoices(AsyncResource):
 
     async def finalize(self, invoice_id: str, *, options: RequestOptions | None = None) -> Invoice:
         return cast(Invoice, await self._http.data(_action(invoice_id, "finalize", options)))
+
+    async def pay(
+        self, invoice_id: str, *, options: RequestOptions | None = None, **params: Unpack[PayInvoiceParams]
+    ) -> InvoicePayment:
+        return cast(InvoicePayment, await self._http.data(_pay(invoice_id, params, options)))
 
     async def mark_paid(self, invoice_id: str, *, options: RequestOptions | None = None) -> Invoice:
         return cast(Invoice, await self._http.data(_action(invoice_id, "mark-paid", options)))

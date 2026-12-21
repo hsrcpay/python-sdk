@@ -37,6 +37,8 @@ from .resources import (
     AsyncSearch,
     AsyncSubscriptions,
     AsyncTransactions,
+    AsyncWalletGiftCodes,
+    AsyncWallets,
     AsyncWebhooks,
     BillingSettingsResource,
     Charges,
@@ -64,6 +66,8 @@ from .resources import (
     Search,
     Subscriptions,
     Transactions,
+    WalletGiftCodes,
+    Wallets,
     Webhooks,
 )
 
@@ -164,6 +168,8 @@ class HsrcpayClient:
         self.payment_provider_configs = PaymentProviderConfigs(http)
         # Customers and catalog
         self.customers = Customers(http)
+        self.wallets = Wallets(http)
+        self.wallet_gift_codes = WalletGiftCodes(http)
         self.products = Products(http)
         self.prices = Prices(http)
         self.checkout_sessions = CheckoutSessions(http)
@@ -230,6 +236,8 @@ class AsyncHsrcpayClient:
         self.payment_provider_configs = AsyncPaymentProviderConfigs(http)
         # Customers and catalog
         self.customers = AsyncCustomers(http)
+        self.wallets = AsyncWallets(http)
+        self.wallet_gift_codes = AsyncWalletGiftCodes(http)
         self.products = AsyncProducts(http)
         self.prices = AsyncPrices(http)
         self.checkout_sessions = AsyncCheckoutSessions(http)

@@ -18,6 +18,9 @@ from ..types import (
 
 CheckoutSession = dict[str, Any]
 
+#: Most wallets one session can offer.
+MAX_SESSION_WALLETS = 5
+
 
 def _create(params: CreateCheckoutSessionParams, options: RequestOptions | None) -> Request:
     label = "checkout_sessions.create params"
@@ -26,6 +29,10 @@ def _create(params: CreateCheckoutSessionParams, options: RequestOptions | None)
         issues.append("currency: required")
     if "line_items" not in params and ("amount" not in params or "url" not in params):
         issues.append("line_items: provide line_items, or both amount and url")
+    if "wallet_ids" in params and not 1 <= len(params["wallet_ids"]) <= MAX_SESSION_WALLETS:
+        issues.append(f"wallet_ids: 1 to {MAX_SESSION_WALLETS} wallets")
+    if "top_up_wallet_id" in params and ("line_items" in params or "wallet_ids" in params):
+        issues.append("top_up_wallet_id: cannot be combined with line_items or wallet_ids")
     if issues:
         raise HsrcpayValidationError(label, issues)
     check_metadata(params, label)
@@ -50,6 +57,13 @@ def _update_amount(token: str, amount: int, options: RequestOptions | None) -> R
     if not isinstance(amount, int) or isinstance(amount, bool) or amount <= 0:
         raise HsrcpayValidationError("checkout_sessions.update_amount params", ["amount: must be a positive integer"])
     return Request("PATCH", f"{_token_path(token)}/amount", body={"amount": amount}, options=opts(options))
+
+
+def _use_wallet(token: str, wallet_id: str | None, confirm: bool | None, options: RequestOptions | None) -> Request:
+    body: dict[str, Any] = {"wallet_id": wallet_id}
+    if confirm is not None:
+        body["confirm"] = confirm
+    return Request("POST", f"{_token_path(token)}/wallet", body=body, options=opts(options))
 
 
 class CheckoutSessions(SyncResource):
@@ -101,6 +115,13 @@ class PublicCheckoutSessions(SyncResource):
         req = Request("POST", f"{_token_path(token)}/prepare", body=dict(params), options=opts(options))
         return cast("dict[str, Any]", self._http.data(req))
 
+    def use_wallet(
+        self, token: str, *, wallet_id: str | None, confirm: bool | None = None, options: RequestOptions | None = None
+    ) -> CheckoutSession:
+        """Pays the session's payment, or a part of it, with an attached wallet. Call it after ``prepare``.
+        ``wallet_id=None`` takes the wallet off; ``confirm=True`` pays now with the wallet alone."""
+        return cast(CheckoutSession, self._http.data(_use_wallet(token, wallet_id, confirm, options)))
+
 
 class AsyncCheckoutSessions(AsyncResource):
     async def create(
@@ -145,3 +166,8 @@ class AsyncPublicCheckoutSessions(AsyncResource):
     ) -> dict[str, Any]:
         req = Request("POST", f"{_token_path(token)}/prepare", body=dict(params), options=opts(options))
         return cast("dict[str, Any]", await self._http.data(req))
+
+    async def use_wallet(
+        self, token: str, *, wallet_id: str | None, confirm: bool | None = None, options: RequestOptions | None = None
+    ) -> CheckoutSession:
+        return cast(CheckoutSession, await self._http.data(_use_wallet(token, wallet_id, confirm, options)))

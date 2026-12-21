@@ -411,7 +411,9 @@ class CreditAdjustment(TypedDict, total=False):
 # ---------- customer credits (money) ----------
 
 CustomerCreditTransactionType = Literal["ISSUE", "APPLY", "ADJUST"]
-CustomerCreditReason = Literal["PRORATION_DOWNGRADE", "PRORATION_CANCELLATION", "MANUAL", "INVOICE_APPLY"]
+CustomerCreditReason = Literal[
+    "PRORATION_DOWNGRADE", "PRORATION_CANCELLATION", "MANUAL", "INVOICE_APPLY", "WALLET_TRANSFER"
+]
 
 
 class CustomerCreditBalanceParams(TypedDict, total=False):

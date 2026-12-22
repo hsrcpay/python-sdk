@@ -16,16 +16,9 @@ __all__ = [
     "AvailablePaymentMethods",
     "AvailablePaymentMethodsMethod",
     "BrowserDriver",
+    "CardData",
     "ConfirmPaymentParams",
     "ConfirmPaymentParamsPayerIdentity",
-    "ConfirmPaymentParamsPaymentMethod1",
-    "ConfirmPaymentParamsPaymentMethod1Data1",
-    "ConfirmPaymentParamsPaymentMethod1Data2",
-    "ConfirmPaymentParamsPaymentMethod1Data2Brand",
-    "ConfirmPaymentParamsPaymentMethod1Data3",
-    "ConfirmPaymentParamsPaymentMethod1Type",
-    "ConfirmPaymentParamsPaymentMethod2",
-    "ConfirmPaymentParamsPaymentMethod3",
     "ConfirmPaymentParamsPreferences",
     "ContinuePaymentParams",
     "CreatePaymentParams",
@@ -36,10 +29,14 @@ __all__ = [
     "CreatePaymentParamsPreferencesChannel",
     "CreatePaymentParamsPreferencesMethodKind",
     "CreatePaymentParamsPreferencesReuse",
+    "CryptoData",
+    "HostedPaymentMethod",
     "ListPaymentsParams",
     "ListPaymentsParamsCustomerOp",
     "ListPaymentsParamsOrderBy",
     "ListPaymentsParamsOrderDirection",
+    "NewPaymentMethod",
+    "NewPaymentMethodType",
     "Payment",
     "PaymentCharge",
     "PaymentChargeAttempt",
@@ -87,7 +84,10 @@ __all__ = [
     "RefundPaymentParamsReason",
     "RefundPaymentParamsRefundTo",
     "RetrievePaymentParams",
+    "SavedPaymentMethod",
     "TimelinePaymentParams",
+    "WalletBrand",
+    "WalletData",
 ]
 
 #: `payment` sells something; `wallet_top_up` adds its amount to `wallet_id` once it is paid.
@@ -142,10 +142,10 @@ CreatePaymentParamsPreferencesReuse: TypeAlias = Literal["customer_initiated", "
 CreatePaymentParamsPreferencesChannel: TypeAlias = Literal["web", "mobile_app"]
 
 #: Payment method type ('card', 'wallet' or 'crypto')
-ConfirmPaymentParamsPaymentMethod1Type: TypeAlias = Literal["card", "wallet", "crypto"]
+NewPaymentMethodType: TypeAlias = Literal["card", "wallet", "crypto"]
 
-#: Values of `ConfirmPaymentParamsPaymentMethod1Data2Brand`.
-ConfirmPaymentParamsPaymentMethod1Data2Brand: TypeAlias = Literal["cash_app_pay", "papara", "paypal"]
+#: Values of `WalletBrand`.
+WalletBrand: TypeAlias = Literal["cash_app_pay", "papara", "paypal"]
 
 #: `open` until confirm uses it (`used`) or its card cache TTL ends (`expired`).
 PaymentPreparationStatus: TypeAlias = Literal["open", "used", "expired"]
@@ -660,19 +660,19 @@ class CreatePaymentParams(TypedDict, total=False):
     metadata: Metadata
 
 
-class ConfirmPaymentParamsPaymentMethod1(TypedDict, total=False):
-    """`ConfirmPaymentParamsPaymentMethod1`."""
+class NewPaymentMethod(TypedDict, total=False):
+    """`NewPaymentMethod`."""
 
 
     #: Payment method type ('card', 'wallet' or 'crypto')
-    type: Required[ConfirmPaymentParamsPaymentMethod1Type]
-    data: Required[Union[ConfirmPaymentParamsPaymentMethod1Data1, ConfirmPaymentParamsPaymentMethod1Data2, ConfirmPaymentParamsPaymentMethod1Data3]]
+    type: Required[NewPaymentMethodType]
+    data: Required[Union[CardData, WalletData, CryptoData]]
 
     #: Whether to save the payment method for future use
     save: bool
 
 
-class ConfirmPaymentParamsPaymentMethod1Data1(TypedDict, total=False):
+class CardData(TypedDict, total=False):
     """Card schema"""
 
     name: Required[str]
@@ -682,15 +682,15 @@ class ConfirmPaymentParamsPaymentMethod1Data1(TypedDict, total=False):
     cvv: str
 
 
-class ConfirmPaymentParamsPaymentMethod1Data2(TypedDict, total=False):
+class WalletData(TypedDict, total=False):
     """Wallet schema"""
 
-    brand: Required[ConfirmPaymentParamsPaymentMethod1Data2Brand]
+    brand: Required[WalletBrand]
     handle: str
     cashtag: str
 
 
-class ConfirmPaymentParamsPaymentMethod1Data3(TypedDict, total=False):
+class CryptoData(TypedDict, total=False):
     """Crypto schema"""
 
 
@@ -707,8 +707,8 @@ class ConfirmPaymentParamsPaymentMethod1Data3(TypedDict, total=False):
     refund_address: str
 
 
-class ConfirmPaymentParamsPaymentMethod2(TypedDict, total=False):
-    """`ConfirmPaymentParamsPaymentMethod2`."""
+class HostedPaymentMethod(TypedDict, total=False):
+    """`HostedPaymentMethod`."""
 
     type: Required[Literal["card"]]
 
@@ -716,8 +716,8 @@ class ConfirmPaymentParamsPaymentMethod2(TypedDict, total=False):
     hosted: Required[Literal[True]]
 
 
-class ConfirmPaymentParamsPaymentMethod3(TypedDict, total=False):
-    """`ConfirmPaymentParamsPaymentMethod3`."""
+class SavedPaymentMethod(TypedDict, total=False):
+    """`SavedPaymentMethod`."""
 
     id: Required[str]
 
@@ -747,7 +747,7 @@ class ConfirmPaymentParams(TypedDict, total=False):
 
 
     #: Saved method, token or raw card. Send exactly one of `payment_method` and `preparation_id`. Raw card data needs the `payments.server_card_data` capability from a server credential, or our card entry origin from a browser credential.
-    payment_method: Union[ConfirmPaymentParamsPaymentMethod1, ConfirmPaymentParamsPaymentMethod2, ConfirmPaymentParamsPaymentMethod3]
+    payment_method: Union[NewPaymentMethod, HostedPaymentMethod, SavedPaymentMethod]
 
     #: A payment preparation of this payment (`POST /v1/payments/:id/prepare`): its cached card pays. Used once.
     preparation_id: str
@@ -802,7 +802,7 @@ class PreparePaymentParamsPaymentMethod(TypedDict, total=False):
     type: Required[Literal["card"]]
 
     #: Card schema
-    data: Required[ConfirmPaymentParamsPaymentMethod1Data1]
+    data: Required[CardData]
 
     #: Whether to save the payment method for future use
     save: bool

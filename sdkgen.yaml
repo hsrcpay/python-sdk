@@ -119,6 +119,21 @@ models:
     # Payment preparations share the fee rules' card origin enum; keep its released name.
     "enum:domestic|international": PaymentProviderConfigFeeRuleCardOrigin
     IngestMeterEventsParams1: MeterEventBatch
+    # What a confirmation pays with and a payment method's details; the document has no names for these.
+    ConfirmPaymentParamsPaymentMethod1: NewPaymentMethod
+    NewPaymentMethod2: NewPaymentMethodData
+    NewPaymentMethodData1: CardData
+    NewPaymentMethodData2: WalletData
+    NewPaymentMethodData2Brand: WalletBrand
+    WalletDataBrand: WalletBrand
+    NewPaymentMethodData3: CryptoData
+    ConfirmPaymentParamsPaymentMethod2: HostedPaymentMethod
+    ConfirmPaymentParamsPaymentMethod3: SavedPaymentMethod
+    TransactionPaymentMethodDetails1: CardDetails
+    TransactionPaymentMethodDetails2: WalletDetails
+    TransactionPaymentMethodDetails3: BankDebitDetails
+    TransactionPaymentMethodDetails4: BankTransferDetails
+    TransactionPaymentMethodDetails5: CryptoDetails
 
 resources:
   payments:

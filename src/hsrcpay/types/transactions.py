@@ -9,30 +9,26 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 from typing_extensions import Literal, Required, TypeAlias, TypedDict
 
 if TYPE_CHECKING:
-    from .payments import (
-        ConfirmPaymentParamsPaymentMethod1Data2Brand,
-        CreatePaymentParamsPreferencesMethodKind,
-        PaymentStatus,
-    )
+    from .payments import CreatePaymentParamsPreferencesMethodKind, PaymentStatus, WalletBrand
     from .shared import Currency, Metadata
 
 __all__ = [
+    "BankDebitDetails",
+    "BankDebitDetailsScheme",
+    "BankTransferDetails",
+    "BankTransferDetailsRail",
+    "CardDetails",
+    "CardDetailsBrand",
+    "CardDetailsFunding",
+    "CryptoDetails",
     "Transaction",
     "TransactionPayment",
     "TransactionPaymentMethod",
-    "TransactionPaymentMethodDetails1",
-    "TransactionPaymentMethodDetails1Brand",
-    "TransactionPaymentMethodDetails1Funding",
-    "TransactionPaymentMethodDetails2",
-    "TransactionPaymentMethodDetails3",
-    "TransactionPaymentMethodDetails3Scheme",
-    "TransactionPaymentMethodDetails4",
-    "TransactionPaymentMethodDetails4Rail",
-    "TransactionPaymentMethodDetails5",
     "TransactionPaymentMethodStatus",
     "TransactionPaymentMethodUsage",
     "TransactionPaymentProvider",
     "TransactionPaymentProviderConfig",
+    "WalletDetails",
 ]
 
 #: Values of `TransactionPaymentMethodStatus`.
@@ -41,17 +37,17 @@ TransactionPaymentMethodStatus: TypeAlias = Literal["ACTIVE", "INACTIVE", "CONSU
 #: Values of `TransactionPaymentMethodUsage`.
 TransactionPaymentMethodUsage: TypeAlias = Literal["single_use", "saved"]
 
-#: Values of `TransactionPaymentMethodDetails1Brand`.
-TransactionPaymentMethodDetails1Brand: TypeAlias = Literal["visa", "mastercard", "troy", "amex", "discover", "maestro", "unionpay", "diners", "jcb"]
+#: Values of `CardDetailsBrand`.
+CardDetailsBrand: TypeAlias = Literal["visa", "mastercard", "troy", "amex", "discover", "maestro", "unionpay", "diners", "jcb"]
 
-#: Values of `TransactionPaymentMethodDetails1Funding`.
-TransactionPaymentMethodDetails1Funding: TypeAlias = Literal["credit", "debit", "prepaid"]
+#: Values of `CardDetailsFunding`.
+CardDetailsFunding: TypeAlias = Literal["credit", "debit", "prepaid"]
 
-#: Values of `TransactionPaymentMethodDetails3Scheme`.
-TransactionPaymentMethodDetails3Scheme: TypeAlias = Literal["sepa", "ach"]
+#: Values of `BankDebitDetailsScheme`.
+BankDebitDetailsScheme: TypeAlias = Literal["sepa", "ach"]
 
-#: Values of `TransactionPaymentMethodDetails4Rail`.
-TransactionPaymentMethodDetails4Rail: TypeAlias = Literal["eft", "fast", "swift"]
+#: Values of `BankTransferDetailsRail`.
+BankTransferDetailsRail: TypeAlias = Literal["eft", "fast", "swift"]
 
 
 class Transaction(TypedDict, total=False):
@@ -96,19 +92,19 @@ class TransactionPaymentMethod(TypedDict, total=False):
     status: Required[TransactionPaymentMethodStatus]
     usage: Required[TransactionPaymentMethodUsage]
     country: Required[Optional[str]]
-    details: Required[Union[TransactionPaymentMethodDetails1, TransactionPaymentMethodDetails2, TransactionPaymentMethodDetails3, TransactionPaymentMethodDetails4, TransactionPaymentMethodDetails5]]
+    details: Required[Union[CardDetails, WalletDetails, BankDebitDetails, BankTransferDetails, CryptoDetails]]
     metadata: Required[Metadata]
     deleted: Required[bool]
     created_at: Required[str]
     updated_at: Required[str]
 
 
-class TransactionPaymentMethodDetails1(TypedDict, total=False):
-    """`TransactionPaymentMethodDetails1`."""
+class CardDetails(TypedDict, total=False):
+    """`CardDetails`."""
 
-    brand: Required[Optional[TransactionPaymentMethodDetails1Brand]]
-    acceptance_networks: Required[List[TransactionPaymentMethodDetails1Brand]]
-    funding: Required[Optional[TransactionPaymentMethodDetails1Funding]]
+    brand: Required[Optional[CardDetailsBrand]]
+    acceptance_networks: Required[List[CardDetailsBrand]]
+    funding: Required[Optional[CardDetailsFunding]]
     issuer: Required[Optional[str]]
     iin: Required[Optional[int]]
     exp_month: Required[Optional[int]]
@@ -116,32 +112,32 @@ class TransactionPaymentMethodDetails1(TypedDict, total=False):
     holder_name_masked: Required[Optional[str]]
 
 
-class TransactionPaymentMethodDetails2(TypedDict, total=False):
-    """`TransactionPaymentMethodDetails2`."""
+class WalletDetails(TypedDict, total=False):
+    """`WalletDetails`."""
 
-    brand: Required[ConfirmPaymentParamsPaymentMethod1Data2Brand]
+    brand: Required[WalletBrand]
     masked_handle: Required[Optional[str]]
 
 
-class TransactionPaymentMethodDetails3(TypedDict, total=False):
-    """`TransactionPaymentMethodDetails3`."""
+class BankDebitDetails(TypedDict, total=False):
+    """`BankDebitDetails`."""
 
-    scheme: Required[TransactionPaymentMethodDetails3Scheme]
+    scheme: Required[BankDebitDetailsScheme]
     bank_name: Required[Optional[str]]
     account_holder_masked: Required[Optional[str]]
     mandate_reference: Required[Optional[str]]
 
 
-class TransactionPaymentMethodDetails4(TypedDict, total=False):
-    """`TransactionPaymentMethodDetails4`."""
+class BankTransferDetails(TypedDict, total=False):
+    """`BankTransferDetails`."""
 
-    rail: Required[TransactionPaymentMethodDetails4Rail]
+    rail: Required[BankTransferDetailsRail]
     bank_name: Required[Optional[str]]
     account_holder_masked: Required[Optional[str]]
 
 
-class TransactionPaymentMethodDetails5(TypedDict, total=False):
-    """`TransactionPaymentMethodDetails5`."""
+class CryptoDetails(TypedDict, total=False):
+    """`CryptoDetails`."""
 
     asset: Required[str]
     network: Required[str]

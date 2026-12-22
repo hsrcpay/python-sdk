@@ -83,15 +83,15 @@ MODELS: Dict[str, Dict[str, Any]] = {
             "metadata": {"type": ["map", ["any"]]},
         },
     },
-    "ConfirmPaymentParamsPaymentMethod1": {
+    "NewPaymentMethod": {
         "open": False,
         "fields": {
             "type": {"type": ["enum", ["card", "wallet", "crypto"]], "required": True},
-            "data": {"type": ["union", [["model", "ConfirmPaymentParamsPaymentMethod1Data1"], ["model", "ConfirmPaymentParamsPaymentMethod1Data2"], ["model", "ConfirmPaymentParamsPaymentMethod1Data3"]]], "required": True},
+            "data": {"type": ["union", [["model", "CardData"], ["model", "WalletData"], ["model", "CryptoData"]]], "required": True},
             "save": {"type": ["boolean"]},
         },
     },
-    "ConfirmPaymentParamsPaymentMethod1Data1": {
+    "CardData": {
         "open": False,
         "fields": {
             "name": {"type": ["string"], "required": True},
@@ -101,7 +101,7 @@ MODELS: Dict[str, Dict[str, Any]] = {
             "cvv": {"type": ["string"], "pattern": "^(\\d{3,4})?$"},
         },
     },
-    "ConfirmPaymentParamsPaymentMethod1Data2": {
+    "WalletData": {
         "open": False,
         "fields": {
             "brand": {"type": ["enum", ["cash_app_pay", "papara", "paypal"]], "required": True},
@@ -109,7 +109,7 @@ MODELS: Dict[str, Dict[str, Any]] = {
             "cashtag": {"type": ["string"], "max_length": 21},
         },
     },
-    "ConfirmPaymentParamsPaymentMethod1Data3": {
+    "CryptoData": {
         "open": False,
         "fields": {
             "asset": {"type": ["string"], "required": True, "min_length": 1, "max_length": 32},
@@ -118,14 +118,14 @@ MODELS: Dict[str, Dict[str, Any]] = {
             "refund_address": {"type": ["string"], "max_length": 128},
         },
     },
-    "ConfirmPaymentParamsPaymentMethod2": {
+    "HostedPaymentMethod": {
         "open": False,
         "fields": {
             "type": {"type": ["literal", "card"], "required": True},
             "hosted": {"type": ["literal", True], "required": True},
         },
     },
-    "ConfirmPaymentParamsPaymentMethod3": {
+    "SavedPaymentMethod": {
         "open": False,
         "fields": {
             "id": {"type": ["string"], "required": True},
@@ -153,7 +153,7 @@ MODELS: Dict[str, Dict[str, Any]] = {
     "ConfirmPaymentParams": {
         "open": False,
         "fields": {
-            "payment_method": {"type": ["union", [["model", "ConfirmPaymentParamsPaymentMethod1"], ["model", "ConfirmPaymentParamsPaymentMethod2"], ["model", "ConfirmPaymentParamsPaymentMethod3"]]]},
+            "payment_method": {"type": ["union", [["model", "NewPaymentMethod"], ["model", "HostedPaymentMethod"], ["model", "SavedPaymentMethod"]]]},
             "preparation_id": {"type": ["string"], "min_length": 1},
             "installments": {"type": ["integer"], "minimum": 1.0, "maximum": 64.0},
             "drivers": {"type": ["array", ["enum", ["stripe", "razorpay", "felix"]]], "max_items": 8},
@@ -166,7 +166,7 @@ MODELS: Dict[str, Dict[str, Any]] = {
         "open": False,
         "fields": {
             "type": {"type": ["literal", "card"], "required": True},
-            "data": {"type": ["model", "ConfirmPaymentParamsPaymentMethod1Data1"], "required": True},
+            "data": {"type": ["model", "CardData"], "required": True},
             "save": {"type": ["boolean"]},
         },
     },

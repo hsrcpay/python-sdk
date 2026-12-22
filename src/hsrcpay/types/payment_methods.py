@@ -9,16 +9,16 @@ from typing import TYPE_CHECKING, Optional, Union
 from typing_extensions import Literal, Required, TypedDict
 
 if TYPE_CHECKING:
-    from .payments import ConfirmPaymentParamsPaymentMethod1Data2Brand, CreatePaymentParamsPreferencesMethodKind
+    from .payments import CreatePaymentParamsPreferencesMethodKind, WalletBrand
     from .shared import Metadata
     from .transactions import (
-        TransactionPaymentMethodDetails1,
-        TransactionPaymentMethodDetails2,
-        TransactionPaymentMethodDetails3,
-        TransactionPaymentMethodDetails4,
-        TransactionPaymentMethodDetails5,
+        BankDebitDetails,
+        BankTransferDetails,
+        CardDetails,
+        CryptoDetails,
         TransactionPaymentMethodStatus,
         TransactionPaymentMethodUsage,
+        WalletDetails,
     )
 
 __all__ = [
@@ -56,7 +56,7 @@ class PaymentMethod(TypedDict, total=False):
     country: Required[Optional[str]]
 
     #: Kind specific fields, never secrets.
-    details: Required[Union[TransactionPaymentMethodDetails1, TransactionPaymentMethodDetails2, TransactionPaymentMethodDetails3, TransactionPaymentMethodDetails4, TransactionPaymentMethodDetails5]]
+    details: Required[Union[CardDetails, WalletDetails, BankDebitDetails, BankTransferDetails, CryptoDetails]]
 
     #: Same instrument in this account, same value. Another account sees another value.
     fingerprint: Required[Optional[str]]
@@ -102,7 +102,7 @@ class CreatePaymentMethodParamsWallet(TypedDict, total=False):
     kind: Required[Literal["wallet"]]
 
     #: For example cash_app_pay or papara.
-    brand: Required[ConfirmPaymentParamsPaymentMethod1Data2Brand]
+    brand: Required[WalletBrand]
 
     #: The customer's account at the wallet, in the brand's own form (cashtag, Papara number, account email). Stored masked only.
     handle: str

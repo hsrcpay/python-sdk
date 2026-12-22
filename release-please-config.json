@@ -10,7 +10,10 @@
       "prerelease": true,
       "prerelease-type": "rc",
       "changelog-path": "CHANGELOG.md",
-      "extra-files": ["src/hsrcpay/_version.py"],
+      "extra-files": [
+        "src/hsrcpay/_version.py",
+        { "type": "toml", "path": "uv.lock", "jsonpath": "$.package[?(@.name.value=='hsrcpay')].version" }
+      ],
       "changelog-sections": [
         { "type": "feat", "section": "Features" },
         { "type": "fix", "section": "Bug Fixes" },

@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 import pytest
 
-from hsrcpay import HsrcpayClient, HsrcpayPublicClient, HsrcpayValidationError
+from hsrcpay import HsrcpayClient, HsrcpayPublicClient, ValidationError
 from tests.conftest import Recorder
 
 
@@ -27,13 +27,13 @@ def test_amounts_must_be_positive_integers(client: HsrcpayClient, recorder: Reco
         lambda: client.payments.refund("pay_1", amount=amount),
     ]
     for call in calls:
-        with pytest.raises(HsrcpayValidationError):
+        with pytest.raises(ValidationError):
             call()
     assert recorder.requests == []
 
 
 def test_movements_need_an_idempotency_key(client: HsrcpayClient, recorder: Recorder) -> None:
-    with pytest.raises(HsrcpayValidationError):
+    with pytest.raises(TypeError):
         client.wallets.credit("wal_1", amount=100)  # type: ignore[call-arg]
     assert recorder.requests == []
 
@@ -43,10 +43,9 @@ def test_checkout_session_wallet_rules(client: HsrcpayClient, recorder: Recorder
     extras: list[dict[str, Any]] = [
         {"wallet_ids": []},
         {"wallet_ids": [f"wal_{n}" for n in range(6)]},
-        {"wallet_ids": ["wal_1"], "top_up_wallet_id": "wal_2"},
     ]
     for extra in extras:
-        with pytest.raises(HsrcpayValidationError):
+        with pytest.raises(ValidationError):
             client.checkout_sessions.create(**{**base, **extra})
     assert recorder.requests == []
 

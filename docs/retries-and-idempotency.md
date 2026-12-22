@@ -5,11 +5,11 @@
 | Request | Retried on network errors and 429, 502, 503, 504 |
 |---|---|
 | `GET`, `PUT`, `DELETE` | yes |
-| `payments.confirm` with `options={"idempotency_key": ...}` | yes |
-| any other `POST` or `PATCH`, with or without a key | no, sent once |
+| `POST` | yes, every attempt with the same `Idempotency-Key` |
+| `PATCH`, `routing_policy.draft.save` | no, sent once |
 
-The API honors `Idempotency-Key` on `payments.confirm` only. Retrying any other mutation could repeat it, so the SDK
-never does.
+A `POST` without your own key gets a random one (`hsrc_...`), so a repeated attempt of one call is recognized by the API.
+Pass your own key to also cover a retry from your code.
 
 ## Backoff
 
@@ -27,9 +27,9 @@ hsrcpay = HsrcpayClient(timeout=10, max_retries=3, retry_delay=0.25)
 hsrcpay.payments.confirm(
     payment_id,
     payment_method={"id": "pm_123"},
-    options={"idempotency_key": f"confirm-{order_id}", "timeout": 20},
+    request_options={"idempotency_key": f"confirm-{order_id}", "timeout": 20},
 )
-hsrcpay.payments.retrieve(payment_id, options={"max_retries": 0})
+hsrcpay.payments.retrieve(payment_id, request_options={"max_retries": 0})
 ```
 
 Use a key that is stable for the business operation (for example the order id), not a random value per attempt, so a

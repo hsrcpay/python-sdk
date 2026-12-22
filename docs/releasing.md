@@ -9,7 +9,7 @@
 1. Merge pull requests into `main` with a conventional-commit title (squash merge uses the PR title as the commit):
    `feat:`, `fix:`, `perf:`, `docs:`, `chore:`, `test:`, `refactor:`.
 2. Every push to `main` runs CI. The release workflow then opens or updates one **release pull request** that bumps
-   `src/hsrcpay/_version.py` (the line marked `x-release-please-version`) and adds the `CHANGELOG.md` entry.
+   `pyproject.toml` and `src/hsrcpay/_version.py` (the line marked `x-release-please-version`) and adds the `CHANGELOG.md` entry.
 3. Merge the release pull request when you want to ship. That creates the `vX.Y.Z` tag and the GitHub release. The same
    workflow then lints, type checks and tests the tag, builds the sdist and wheel, checks that the version matches the
    tag, and publishes to PyPI from the `pypi` environment.

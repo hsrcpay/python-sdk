@@ -151,6 +151,7 @@ wheels = [
 
 [[package]]
 name = "hsrcpay"
+version = "1.0.0rc1"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },

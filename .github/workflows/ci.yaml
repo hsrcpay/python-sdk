@@ -46,7 +46,7 @@ jobs:
       - run: uv build
       # Installs the built wheel alone, so a missing file or dependency shows up before a release does.
       - name: Smoke test the wheel
-        run: uv run --isolated --no-project --with dist/*.whl python -c "import hsrcpay; print(hsrcpay.__version__)"
+        run: uv run --isolated --no-project --with dist/*.whl python -c "import hsrcpay; print(hsrcpay.VERSION)"
 
   pr-title:
     # Squash merges use the PR title as the commit message, and release-please reads it to pick the next version.

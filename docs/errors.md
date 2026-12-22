@@ -4,14 +4,18 @@ Every exception the SDK raises is an `HsrcpayError`.
 
 | Class | Raised when | Useful attributes |
 |---|---|---|
-| `HsrcpayValidationError` | The SDK refused the arguments before sending anything. | `issues` |
-| `HsrcpayApiError` | The API answered with a non-2xx status. | `status`, `code`, `error_code`, `details`, `body`, `request_id`, `retry_after` |
-| `HsrcpayConnectionError` | No usable answer: DNS, connection reset, TLS, or a 2xx body that is not JSON. | |
-| `HsrcpayTimeoutError` | One attempt took longer than `timeout` (subclass of `HsrcpayConnectionError`). | `timeout` |
-| `WebhookSignatureError` | `construct_webhook_event` could not verify or parse a delivery. | |
+| `ValidationError` | The SDK refused the arguments before sending anything. | `issues` |
+| `APIError` | The API answered with a non-2xx status. | `status`, `error_code`, `details`, `body`, `request_id`, `retry_after` |
+| `APIConnectionError` | No usable answer: DNS, connection reset, TLS, or a 2xx body that is not JSON. | |
+| `APITimeoutError` | One attempt took longer than `timeout` (subclass of `APIConnectionError`). | `timeout` |
+| `WebhookSignatureError` | `webhooks.verify_signature` or `webhooks.construct_event` refused a delivery. | |
 
 `error_code` is the machine-readable reason (`AMOUNT_TOO_LOW`, `ALREADY_CAPTURED`, ...). The API sends it either in
-`error.details.code` or as a bare `{ "code": ..., "field": ... }` body; the SDK reads both.
+`error.details.code` or as a bare `{ "code": ..., "field": ... }` body; the SDK reads both, and `body` holds the whole reply.
+
+`APIError` has a subclass per status: `BadRequestError` (400), `AuthenticationError` (401), `PermissionDeniedError`
+(403), `NotFoundError` (404), `ConflictError` (409), `UnprocessableEntityError` (422), `RateLimitError` (429) and
+`InternalServerError` (5xx).
 
 ## Classifying
 
@@ -21,10 +25,10 @@ from hsrcpay import ErrorKind, HsrcpayError, classify_error
 try:
     hsrcpay.payments.capture(payment_id)
 except HsrcpayError as error:
-    info = classify_error(error)
-    if info.kind is ErrorKind.CONFLICT:
+    kind, retryable = classify_error(error)
+    if kind == ErrorKind.CONFLICT:
         ...  # already captured or cancelled
-    elif info.retryable:
+    elif retryable:
         ...  # try again later
     else:
         raise

@@ -6,7 +6,10 @@
 
 The official Python SDK for [HSRCPay](https://hsrcpay.com): payments, disputes, routing, customers, catalog,
 subscriptions, invoices, metering, entitlements, reports and webhooks, with typed requests and responses and both sync
-and asyncio clients. It mirrors the Node SDK (`@hsrcpay/sdk`) endpoint for endpoint.
+and asyncio clients. It is generated from the HSRCPay OpenAPI document with
+[sdkgen](https://github.com/hsrcpay/sdk-generator), like the other server SDKs.
+
+Coming from 1.0.0-rc.1? See [UPGRADING.md](UPGRADING.md).
 
 ## Install
 
@@ -30,7 +33,7 @@ payment = hsrcpay.payments.create(amount=2500, currency="TRY")
 result = hsrcpay.payments.confirm(
     payment["id"],
     payment_method={"type": "card", "data": {"name": name, "pan": pan, "month": month, "year": year, "cvv": cvv}},
-    options={"idempotency_key": "order-1042"},
+    request_options={"idempotency_key": "order-1042"},
 )
 
 hsrcpay.payments.refund(payment["id"], reason="CUSTOMER_REQUEST")
@@ -49,7 +52,7 @@ from hsrcpay import AsyncHsrcpayClient
 async def main() -> None:
     async with AsyncHsrcpayClient() as hsrcpay:
         page = await hsrcpay.payments.list(limit=20, include_charges=True)
-        for payment in page["data"]:
+        async for payment in page:  # walks every page
             print(payment["id"], payment["amount"])
 
 
@@ -62,46 +65,71 @@ asyncio.run(main())
 
 | Resource | Methods |
 |---|---|
-| `payments` | `create`, `retrieve`, `list`, `confirm`, `capture`, `cancel`, `refund`, `apply_wallet`, `remove_wallet`, `accept`, `methods`, `timeline` |
-| `charges` | `list`, `retrieve` |
+| `payments` | `create`, `retrieve`, `list`, `confirm`, `prepare`, `continue_`, `capture`, `cancel`, `refund`, `accept`, `apply_wallet`, `remove_wallet`, `methods`, `timeline` |
+| `payments.preparations` | `retrieve` |
+| `charges` | `retrieve`, `list` |
 | `refunds` | `retrieve`, `list` |
 | `disputes` | `list`, `retrieve`, `update`, `accept`, `create_test`, `close_test` |
-| `transactions` | `list`, `retrieve` |
+| `transactions` | `retrieve` |
 | `routing_plans` | `list`, `retrieve` |
-| `routing_policy` (+ `versions`) | `retrieve`, `save`, `disable`, `simulate`; `versions.list` |
-| `payment_methods` | `create`, `list`, `retrieve`, `delete`, `attach`, `detach` |
+| `routing_policy` | `retrieve`, `disable`, `validate`, `simulate`, `replay` |
+| `routing_policy.draft` | `save`, `discard`, `diff`, `publish` |
+| `routing_policy.versions` | `list`, `retrieve`, `diff`, `restore` |
+| `routing_policy.test_cases` | `list`, `create`, `update`, `delete`, `run` |
+| `payment_methods` | `list`, `retrieve`, `create`, `delete`, `attach`, `detach` |
 | `payment_providers` | `list`, `retrieve` |
-| `payment_provider_configs` (+ `fee_rules`) | `list`, `create`, `retrieve`, `update`, `delete`, `routing`; `fee_rules.list`, `create`, `update`, `delete`, `options` |
-| `customers` (+ `addresses`, `credits`, `entitlements`) | `create`, `retrieve`, `list`, `update`, `delete`; addresses, customer credits (`balance`, `transactions`, `issue`, `apply`, `adjust`), entitlements (`active`, `grants`, `credit_ledger`) |
-| `wallets` (+ `transactions`, `grants`, `holds`, `auto_top_up`) | `create`, `retrieve`, `list`, `update`, `freeze`, `unfreeze`, `archive`, `credit`, `debit`, `redeem`, `transfer_credits`, `statement`; `transactions.list`, `reverse`; `grants.list`; `holds.create`, `retrieve`, `list`, `capture`, `release`; `auto_top_up.retrieve`, `update`, `delete` |
+| `payment_provider_configs` | `list`, `create`, `retrieve`, `update`, `delete`, `routing` |
+| `payment_provider_configs.fee_rules` | `list`, `create`, `update`, `delete`, `options` |
+| `customers` | `create`, `retrieve`, `list`, `update`, `delete` |
+| `customers.addresses` | `create`, `update`, `mark_primary`, `delete` |
+| `customers.pending_invoice_items` | `list`, `add`, `invoice`, `void` |
+| `customers.credits` | `balance`, `transactions`, `issue`, `apply`, `adjust` |
+| `customers.entitlements` | `active` |
+| `customers.entitlements.grants` | `list`, `create`, `revoke` |
+| `customers.entitlements.credit_ledger` | `list`, `adjust` |
+| `wallets` | `create`, `retrieve`, `list`, `update`, `freeze`, `unfreeze`, `archive`, `credit`, `debit`, `redeem`, `transfer_credits`, `statement` |
+| `wallets.transactions` | `list`, `reverse` |
+| `wallets.grants` | `list` |
+| `wallets.holds` | `create`, `retrieve`, `list`, `capture`, `release` |
+| `wallets.auto_top_up` | `retrieve`, `update`, `delete` |
 | `wallet_gift_codes` | `create`, `list`, `disable` |
-| `products` (+ `prices`, `features`) | `create`, `retrieve`, `list`, `update`, `update_status`, `usage`, `delete`; product prices and features |
+| `products` | `create`, `retrieve`, `usage`, `list`, `update`, `update_status`, `delete` |
+| `products.prices` | `list`, `create`, `retrieve`, `update`, `update_status`, `delete` |
+| `products.features` | `list`, `set`, `remove` |
 | `prices` | `list`, `retrieve` |
-| `features` | `create`, `list`, `retrieve`, `update`, `archive` |
-| `entitlements` | `check` |
 | `checkout_sessions` | `create`, `retrieve`, `list`, `update`, `expire`, `search` |
 | `payment_links` | `create`, `retrieve`, `list`, `update`, `archive`, `open`, `stats` |
-| `subscriptions` (+ `changes`) | `create`, `list`, `retrieve`, `update`, `cancel`, `resume`; `changes.list`, `schedule`, `preview`, `cancel` |
-| `invoices` (+ `lines`) | `create`, `list`, `retrieve`, `update`, `delete`, `finalize`, `pay`, `mark_paid`, `mark_uncollectible`, `void`; `lines.add`, `update`, `remove` |
+| `subscriptions` | `create`, `list`, `retrieve`, `update`, `cancel`, `resume`, `extend_trial`, `retry_payment`, `send_reminder`, `stats` |
+| `subscriptions.changes` | `list`, `schedule`, `preview`, `cancel` |
+| `invoices` | `create`, `list`, `retrieve`, `update`, `delete`, `finalize`, `mark_paid`, `mark_uncollectible`, `void`, `pay`, `summary` |
+| `invoices.lines` | `add`, `update`, `remove` |
 | `billing_settings` | `retrieve`, `update` |
-| `meters` / `meter_events` | `create`, `list`, `retrieve`, `update`, `deactivate`, `reactivate`, `event_summaries`; `meter_events.ingest` (one event or a batch of up to 500) |
-| `account` (+ `settings`, `activity`) | `retrieve`, `update`; `settings.retrieve`, `update`, `audit`; `activity.list` |
-| `reports` | `payments_summary`, `export` |
+| `features` | `create`, `list`, `retrieve`, `update`, `archive` |
+| `entitlements` | `check` |
+| `meters` | `create`, `list`, `retrieve`, `update`, `deactivate`, `reactivate`, `event_summaries` |
+| `meter_events` | `ingest` |
+| `account` | `retrieve`, `update`, `delete` |
+| `account.settings` | `retrieve`, `update`, `audit` |
+| `account.activity` | `list`, `retrieve` |
+| `account.branding` | `retrieve` |
+| `account.checkout_configuration` | `retrieve`, `update`, `reset` |
+| `webhooks` | `list`, `create`, `retrieve`, `update`, `delete`, `secret` |
+| `webhooks.deliveries` | `list`, `retrieve`, `retry_failed` |
+| `reports` | `payments_summary`, `export`, `today` |
 | `search` | `query` |
-| `webhooks` (+ `deliveries`) | `list`, `create`, `retrieve`, `update`, `delete`, `secret`; `deliveries.list`, `retrieve` |
 
 Wallets, top-ups, split payments and refunds to a wallet: [docs/wallets.md](docs/wallets.md).
 
-Python naming notes: `from` is a keyword, so date ranges take `from_=` (sent as `from`). A payment provider config's
-`options` field is `provider_options=` (sent as `options`), because `options=` is the per-request options argument on
-every method.
+Python naming notes: `from` and `continue` are keywords, so date ranges take `from_=` and the method is
+`payments.continue_`. Per-request settings go in `request_options=` on every method. `resource.with_raw_response` has the
+same methods and returns the status, headers and request id next to the data.
 
 `HsrcpayPublicClient` / `AsyncHsrcpayPublicClient` (publishable key, safe for client apps):
 
 | Resource | Methods |
 |---|---|
 | `checkout_sessions` | `retrieve_by_token`, `update_amount`, `prepare`, `use_wallet` |
-| `payments` | `retrieve`, `confirm`, `methods`, `timeline` |
+| `payments` | `retrieve`, `prepare`, `confirm`, `continue_`, `methods`, `timeline` |
 
 ## Errors
 
@@ -109,39 +137,39 @@ Every failure raises a subclass of `HsrcpayError`:
 
 | Error | When |
 |---|---|
-| `HsrcpayValidationError` | The SDK refused the input before sending it. `issues` lists each problem. |
-| `HsrcpayApiError` | The API answered with an error. Carries `status`, `code`, `error_code`, `details`, `request_id`, `retry_after`. |
-| `HsrcpayConnectionError` | The request never got an answer (DNS, TLS, reset). |
-| `HsrcpayTimeoutError` | An attempt took longer than `timeout`. |
+| `ValidationError` | The SDK refused the input before sending it. `issues` lists each problem. |
+| `APIError` | The API answered with an error. Subclasses per status: `NotFoundError`, `RateLimitError`, ... Carries `status`, `error_code`, `details`, `request_id`, `retry_after`. |
+| `APIConnectionError` | The request never got an answer (DNS, TLS, reset). |
+| `APITimeoutError` | An attempt took longer than `timeout`. |
 
-`classify_error(error)` maps any of them to an `ErrorKind` (`invalid_request`, `authentication`, `rate_limited`,
-`server`, `network`, ...) and says whether retrying can help. See [docs/errors.md](docs/errors.md).
+`classify_error(error)` returns a pair: the `ErrorKind` (`invalid_request`, `authentication`, `rate_limited`, `server`,
+`network`, ...) and whether retrying can help. See [docs/errors.md](docs/errors.md).
 
 A declined card is not an error: `payments.confirm` returns `confirmResult["ok"] == False`.
 
 ## Retries and idempotency
 
 `GET`, `PUT` and `DELETE` are retried on network errors and on 429, 502, 503 and 504 with exponential backoff
-(`max_retries=2`, `retry_delay=0.5` seconds, at most 8 seconds between attempts, `Retry-After` honored). `POST` and
-`PATCH` are sent once, except `payments.confirm` with an `idempotency_key`, which is then safe to retry. See
+(`max_retries=2`, `retry_delay=0.5` seconds, at most 8 seconds between attempts, `Retry-After` honored). `POST` calls get
+an `Idempotency-Key` (yours, or a random one) and are retried with the same key. `PATCH` is sent once. See
 [docs/retries-and-idempotency.md](docs/retries-and-idempotency.md).
 
 ```python
 hsrcpay = HsrcpayClient(timeout=10, max_retries=3)
-hsrcpay.payments.retrieve("pay_123", options={"timeout": 5, "max_retries": 0})
+hsrcpay.payments.retrieve("pay_123", request_options={"timeout": 5, "max_retries": 0})
 ```
 
 ## Webhooks
 
 ```python
-from hsrcpay import WEBHOOK_SIGNATURE_HEADER, WebhookSignatureError, construct_webhook_event
+from hsrcpay import WebhookSignatureError, webhooks
 
 
 @app.post("/webhooks/hsrcpay")
 async def hsrcpay_webhook(request: Request) -> Response:
     payload = await request.body()  # the raw bytes, before any JSON parsing
     try:
-        event = construct_webhook_event(payload, request.headers.get(WEBHOOK_SIGNATURE_HEADER), WEBHOOK_SECRET)
+        event = webhooks.construct_event(payload, request.headers, WEBHOOK_SECRET)
     except WebhookSignatureError:
         return Response(status_code=400)
     if event["event"] == "payment.succeeded":

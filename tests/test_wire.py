@@ -18,6 +18,10 @@ from hsrcpay import AsyncHsrcpayClient, HsrcpayClient
 from tests.conftest import Recorder
 
 NO_BODY = object()
+CARD = {
+    "type": "card",
+    "data": {"name": "Ada", "pan": "4242424242424242", "month": "12", "year": "2030", "cvv": "123"},
+}
 
 
 @dataclass(frozen=True)
@@ -26,7 +30,7 @@ class Case:
     call: Callable[[Any], Any]
     method: str
     path: str
-    query: dict[str, str] = field(default_factory=dict)
+    query: dict[str, str | list[str]] = field(default_factory=dict)
     body: Any = NO_BODY
 
 
@@ -106,7 +110,7 @@ CASES = [
         {"account_id": "acc_1"},
         {"submit": True},
     ),
-    Case("disputes.accept", lambda c: c.disputes.accept("dp_1"), "POST", "/v1/disputes/dp_1/accept", body={}),
+    Case("disputes.accept", lambda c: c.disputes.accept("dp_1"), "POST", "/v1/disputes/dp_1/accept"),
     Case(
         "disputes.create_test",
         lambda c: c.disputes.create_test(payment_id="pay_1", reason="fraudulent"),
@@ -133,11 +137,11 @@ CASES = [
     Case("routing_plans.retrieve", lambda c: c.routing_plans.retrieve("rp_1"), "GET", "/v1/routing-plans/rp_1"),
     Case("routing_policy.retrieve", lambda c: c.routing_policy.retrieve(), "GET", "/v1/routing-policy"),
     Case(
-        "routing_policy.save",
-        lambda c: c.routing_policy.save(rules=[{"then": {"configIds": ["ppc_1"], "strategy": "ordered"}}]),
+        "routing_policy.draft.save",
+        lambda c: c.routing_policy.draft.save(document={"routes": []}),
         "PUT",
-        "/v1/routing-policy",
-        body={"rules": [{"then": {"configIds": ["ppc_1"], "strategy": "ordered"}}]},
+        "/v1/routing-policy/draft",
+        body={"document": {"routes": []}},
     ),
     Case(
         "routing_policy.disable",
@@ -148,12 +152,10 @@ CASES = [
     ),
     Case(
         "routing_policy.simulate",
-        lambda c: c.routing_policy.simulate(
-            sample={"amount_minor": 1000, "currency": "TRY", "method": {"kind": "card"}}
-        ),
+        lambda c: c.routing_policy.simulate(sample={"amount_minor": 1000, "currency": "TRY"}, source="draft"),
         "POST",
         "/v1/routing-policy/simulate",
-        body={"sample": {"amount_minor": 1000, "currency": "TRY", "method": {"kind": "card"}}},
+        body={"sample": {"amount_minor": 1000, "currency": "TRY"}, "source": "draft"},
     ),
     Case(
         "routing_policy.versions.list", lambda c: c.routing_policy.versions.list(), "GET", "/v1/routing-policy/versions"
@@ -167,10 +169,10 @@ CASES = [
     # payment methods, providers, configs
     Case(
         "payment_methods.create",
-        lambda c: c.payment_methods.create(kind="wallet", brand="papara", account_id="acc_1"),
+        lambda c: c.payment_methods.create({"kind": "wallet", "brand": "cash_app_pay", "account_id": "acc_1"}),
         "POST",
         "/v1/payment-methods",
-        body={"kind": "wallet", "brand": "papara", "account_id": "acc_1"},
+        body={"kind": "wallet", "brand": "cash_app_pay", "account_id": "acc_1"},
     ),
     Case(
         "payment_methods.list",
@@ -197,14 +199,14 @@ CASES = [
     ),
     Case(
         "payment_providers.list",
-        lambda c: c.payment_providers.list(sandbox_mode=False, method_kind="card"),
+        lambda c: c.payment_providers.list(sandbox_mode="false", method_kind="card"),
         "GET",
         "/v1/payment-providers",
         {"sandbox_mode": "false", "method_kind": "card"},
     ),
     Case(
         "payment_providers.retrieve",
-        lambda c: c.payment_providers.retrieve("stripe", sandbox_mode=True),
+        lambda c: c.payment_providers.retrieve("stripe", sandbox_mode="true"),
         "GET",
         "/v1/payment-providers/stripe",
         {"sandbox_mode": "true"},
@@ -222,7 +224,7 @@ CASES = [
             provider_identifier="stripe",
             credentials={"k": "v"},
             allowed_capabilities=[],
-            provider_options={"statement": "X"},
+            options={"statement": "X"},
         ),
         "POST",
         "/v1/payment-provider-configs",
@@ -368,12 +370,12 @@ CASES = [
     Case(
         "customers.entitlements.grants.create",
         lambda c: c.customers.entitlements.grants.create(
-            "cus_1", feature_id="ft_1", value={"type": "boolean", "enabled": True}, account_id="acc_1"
+            "cus_1", feature_id="ft_1", value={"type": "boolean"}, account_id="acc_1"
         ),
         "POST",
         "/v1/customers/cus_1/entitlement-grants",
         {"account_id": "acc_1"},
-        {"feature_id": "ft_1", "value": {"type": "boolean", "enabled": True}},
+        {"feature_id": "ft_1", "value": {"type": "boolean"}},
     ),
     Case(
         "customers.entitlements.grants.revoke",
@@ -416,7 +418,7 @@ CASES = [
     ),
     Case(
         "products.update_status",
-        lambda c: c.products.update_status("prod_1", "archived"),
+        lambda c: c.products.update_status("prod_1", status="archived"),
         "POST",
         "/v1/products/prod_1/status",
         body={"status": "archived"},
@@ -432,10 +434,10 @@ CASES = [
     ),
     Case(
         "products.prices.create",
-        lambda c: c.products.prices.create("prod_1", type="one_time", currency="TRY", amount=990),
+        lambda c: c.products.prices.create("prod_1", type="one_time", currencies=[{"currency": "TRY", "amount": 990}]),
         "POST",
         "/v1/products/prod_1/prices",
-        body={"type": "one_time", "currency": "TRY", "amount": 990},
+        body={"type": "one_time", "currencies": [{"currency": "TRY", "amount": 990}]},
     ),
     Case(
         "products.prices.retrieve",
@@ -452,7 +454,7 @@ CASES = [
     ),
     Case(
         "products.prices.update_status",
-        lambda c: c.products.prices.update_status("prod_1", "price_1", "inactive"),
+        lambda c: c.products.prices.update_status("prod_1", "price_1", status="inactive"),
         "POST",
         "/v1/products/prod_1/prices/price_1/status",
         body={"status": "inactive"},
@@ -478,7 +480,7 @@ CASES = [
         lambda c: c.prices.list(lookup_keys=["basic", "pro"]),
         "GET",
         "/v1/prices",
-        {"lookup_keys": "basic,pro"},
+        {"lookup_keys": ["basic", "pro"]},
     ),
     Case("prices.retrieve", lambda c: c.prices.retrieve("price_1"), "GET", "/v1/prices/price_1"),
     Case(
@@ -536,14 +538,14 @@ CASES = [
     Case("subscriptions.retrieve", lambda c: c.subscriptions.retrieve("sub_1"), "GET", "/v1/subscriptions/sub_1"),
     Case(
         "subscriptions.update",
-        lambda c: c.subscriptions.update("sub_1", days_until_due=7),
+        lambda c: c.subscriptions.update("sub_1", subscription={"days_until_due": 7}),
         "PATCH",
         "/v1/subscriptions/sub_1",
         body={"subscription": {"days_until_due": 7}},
     ),
     Case(
         "subscriptions.cancel",
-        lambda c: c.subscriptions.cancel("sub_1", cancel_at_period_end=True),
+        lambda c: c.subscriptions.cancel("sub_1", cancel={"cancel_at_period_end": True}),
         "POST",
         "/v1/subscriptions/sub_1/cancel",
         body={"cancel": {"cancel_at_period_end": True}},
@@ -588,7 +590,7 @@ CASES = [
     Case("invoices.retrieve", lambda c: c.invoices.retrieve("in_1"), "GET", "/v1/invoices/in_1"),
     Case(
         "invoices.update",
-        lambda c: c.invoices.update("in_1", description="March"),
+        lambda c: c.invoices.update("in_1", invoice={"description": "March"}),
         "PATCH",
         "/v1/invoices/in_1",
         body={"invoice": {"description": "March"}},
@@ -612,7 +614,7 @@ CASES = [
     ),
     Case(
         "invoices.lines.update",
-        lambda c: c.invoices.lines.update("in_1", "il_1", amount=4000),
+        lambda c: c.invoices.lines.update("in_1", "il_1", line={"amount": 4000}),
         "PATCH",
         "/v1/invoices/in_1/lines/il_1",
         body={"line": {"amount": 4000}},
@@ -686,7 +688,7 @@ CASES = [
     Case(
         "meter_events.ingest (single)",
         lambda c: c.meter_events.ingest(
-            event={"event_name": "api.call", "payload": {"customer": "cus_1"}, "timestamp": "2026-01-01T00:00:00Z"}
+            {"event_name": "api.call", "payload": {"customer": "cus_1"}, "timestamp": "2026-01-01T00:00:00Z"}
         ),
         "POST",
         "/v1/billing/meter-events",
@@ -695,7 +697,8 @@ CASES = [
     Case(
         "meter_events.ingest (batch)",
         lambda c: c.meter_events.ingest(
-            account_id="acc_1", events=[{"event_name": "api.call", "payload": {}, "timestamp": "2026-01-01T00:00:00Z"}]
+            {"events": [{"event_name": "api.call", "payload": {}, "timestamp": "2026-01-01T00:00:00Z"}]},
+            account_id="acc_1",
         ),
         "POST",
         "/v1/billing/meter-events",
@@ -736,7 +739,7 @@ CASES = [
         lambda c: c.account.activity.list("acc_1", actor_type=["USER", "API_KEY"], from_="2026-01-01T00:00:00Z"),
         "GET",
         "/v1/accounts/acc_1/activity",
-        {"actor_type": "USER,API_KEY", "from": "2026-01-01T00:00:00Z"},
+        {"actor_type": ["USER", "API_KEY"], "from": "2026-01-01T00:00:00Z"},
     ),
     Case(
         "account.activity.retrieve",
@@ -776,6 +779,433 @@ CASES = [
         "/v1/search/ada%20lovelace",
         {"account_id": "acc_1", "category": "customer"},
     ),
+    # wallets
+    Case(
+        "payments.refund partial",
+        lambda c: c.payments.refund("pay_1", amount=500, refund_to="wallet", wallet_id="wal_1"),
+        "POST",
+        "/v1/payments/pay_1/refund",
+        {},
+        {"amount": 500, "refund_to": "wallet", "wallet_id": "wal_1"},
+    ),
+    Case(
+        "payments.apply_wallet",
+        lambda c: c.payments.apply_wallet("pay_1", wallet_id="wal_1", amount=2000),
+        "POST",
+        "/v1/payments/pay_1/wallet",
+        {},
+        {"wallet_id": "wal_1", "amount": 2000},
+    ),
+    Case(
+        "payments.remove_wallet",
+        lambda c: c.payments.remove_wallet("pay_1"),
+        "DELETE",
+        "/v1/payments/pay_1/wallet",
+    ),
+    Case(
+        "invoices.pay",
+        lambda c: c.invoices.pay("in_1", wallet_id="wal_1", account_id="acc_1"),
+        "POST",
+        "/v1/invoices/in_1/pay",
+        {"account_id": "acc_1"},
+        {"wallet_id": "wal_1"},
+    ),
+    Case(
+        "wallets.create",
+        lambda c: c.wallets.create(currency="TRY", customer_id="cus_1", account_id="acc_1"),
+        "POST",
+        "/v1/wallets",
+        {"account_id": "acc_1"},
+        {"currency": "TRY", "customer_id": "cus_1"},
+    ),
+    Case(
+        "wallets.retrieve",
+        lambda c: c.wallets.retrieve("wal_1"),
+        "GET",
+        "/v1/wallets/wal_1",
+    ),
+    Case(
+        "wallets.list",
+        lambda c: c.wallets.list(status="active", include_archived="true"),
+        "GET",
+        "/v1/wallets",
+        {"status": "active", "include_archived": "true"},
+    ),
+    Case(
+        "wallets.update",
+        lambda c: c.wallets.update("wal_1", customer_id=None),
+        "PATCH",
+        "/v1/wallets/wal_1",
+        {},
+        {"customer_id": None},
+    ),
+    Case(
+        "wallets.freeze",
+        lambda c: c.wallets.freeze("wal_1"),
+        "POST",
+        "/v1/wallets/wal_1/freeze",
+        body={},
+    ),
+    Case(
+        "wallets.unfreeze",
+        lambda c: c.wallets.unfreeze("wal_1"),
+        "POST",
+        "/v1/wallets/wal_1/unfreeze",
+        body={},
+    ),
+    Case(
+        "wallets.archive",
+        lambda c: c.wallets.archive("wal_1"),
+        "POST",
+        "/v1/wallets/wal_1/archive",
+        body={},
+    ),
+    Case(
+        "wallets.credit",
+        lambda c: c.wallets.credit("wal_1", amount=5000, idempotency_key="k1", grant={"kind": "promotion"}),
+        "POST",
+        "/v1/wallets/wal_1/credit",
+        {},
+        {"amount": 5000, "idempotency_key": "k1", "grant": {"kind": "promotion"}},
+    ),
+    Case(
+        "wallets.debit",
+        lambda c: c.wallets.debit("wal_1", amount=700, idempotency_key="k2"),
+        "POST",
+        "/v1/wallets/wal_1/debit",
+        {},
+        {"amount": 700, "idempotency_key": "k2"},
+    ),
+    Case(
+        "wallets.redeem",
+        lambda c: c.wallets.redeem("wal_1", code="ABCD-1234"),
+        "POST",
+        "/v1/wallets/wal_1/redeem",
+        {},
+        {"code": "ABCD-1234"},
+    ),
+    Case(
+        "wallets.transfer_credits",
+        lambda c: c.wallets.transfer_credits("wal_1", amount=300, idempotency_key="k3"),
+        "POST",
+        "/v1/wallets/wal_1/transfer-credits",
+        {},
+        {"amount": 300, "idempotency_key": "k3"},
+    ),
+    Case(
+        "wallets.statement",
+        lambda c: c.wallets.statement("wal_1", from_="2026-01-01T00:00:00Z", to="2026-02-01T00:00:00Z"),
+        "GET",
+        "/v1/wallets/wal_1/statement",
+        {"from": "2026-01-01T00:00:00Z", "to": "2026-02-01T00:00:00Z"},
+    ),
+    Case(
+        "wallets.transactions.list",
+        lambda c: c.wallets.transactions.list("wal_1", limit=5, from_="2026-01-01T00:00:00Z"),
+        "GET",
+        "/v1/wallets/wal_1/transactions",
+        {"limit": "5", "from": "2026-01-01T00:00:00Z"},
+    ),
+    Case(
+        "wallets.transactions.reverse",
+        lambda c: c.wallets.transactions.reverse("wal_1", "wtx_1", idempotency_key="k4"),
+        "POST",
+        "/v1/wallets/wal_1/transactions/wtx_1/reverse",
+        {},
+        {"idempotency_key": "k4"},
+    ),
+    Case(
+        "wallets.grants.list",
+        lambda c: c.wallets.grants.list("wal_1"),
+        "GET",
+        "/v1/wallets/wal_1/grants",
+    ),
+    Case(
+        "wallets.holds.create",
+        lambda c: c.wallets.holds.create("wal_1", amount=100, idempotency_key="k5"),
+        "POST",
+        "/v1/wallets/wal_1/holds",
+        {},
+        {"amount": 100, "idempotency_key": "k5"},
+    ),
+    Case(
+        "wallets.holds.retrieve",
+        lambda c: c.wallets.holds.retrieve("wal_1", "hold_1"),
+        "GET",
+        "/v1/wallets/wal_1/holds/hold_1",
+    ),
+    Case(
+        "wallets.holds.list",
+        lambda c: c.wallets.holds.list("wal_1", status="open"),
+        "GET",
+        "/v1/wallets/wal_1/holds",
+        {"status": "open"},
+    ),
+    Case(
+        "wallets.holds.capture",
+        lambda c: c.wallets.holds.capture("wal_1", "hold_1", amount=60),
+        "POST",
+        "/v1/wallets/wal_1/holds/hold_1/capture",
+        {},
+        {"amount": 60},
+    ),
+    Case(
+        "wallets.holds.release",
+        lambda c: c.wallets.holds.release("wal_1", "hold_1"),
+        "POST",
+        "/v1/wallets/wal_1/holds/hold_1/release",
+        body={},
+    ),
+    Case(
+        "wallets.auto_top_up.retrieve",
+        lambda c: c.wallets.auto_top_up.retrieve("wal_1"),
+        "GET",
+        "/v1/wallets/wal_1/auto-top-up",
+    ),
+    Case(
+        "wallets.auto_top_up.update",
+        lambda c: c.wallets.auto_top_up.update("wal_1", payment_method_id="pm_1", threshold=1000, amount=5000),
+        "PUT",
+        "/v1/wallets/wal_1/auto-top-up",
+        {},
+        {"payment_method_id": "pm_1", "threshold": 1000, "amount": 5000},
+    ),
+    Case(
+        "wallets.auto_top_up.delete",
+        lambda c: c.wallets.auto_top_up.delete("wal_1"),
+        "DELETE",
+        "/v1/wallets/wal_1/auto-top-up",
+    ),
+    Case(
+        "wallet_gift_codes.create",
+        lambda c: c.wallet_gift_codes.create(currency="TRY", amount=10000, account_id="acc_1"),
+        "POST",
+        "/v1/wallet-gift-codes",
+        {"account_id": "acc_1"},
+        {"currency": "TRY", "amount": 10000},
+    ),
+    Case(
+        "wallet_gift_codes.list",
+        lambda c: c.wallet_gift_codes.list(status="active"),
+        "GET",
+        "/v1/wallet-gift-codes",
+        {"status": "active"},
+    ),
+    Case(
+        "wallet_gift_codes.disable",
+        lambda c: c.wallet_gift_codes.disable("gc_1"),
+        "POST",
+        "/v1/wallet-gift-codes/gc_1/disable",
+        body={},
+    ),
+    # endpoints added with the generated SDK
+    Case(
+        "payments.prepare",
+        lambda c: c.payments.prepare("pay_1", payment_method=CARD),
+        "POST",
+        "/v1/payments/pay_1/prepare",
+        body={"payment_method": CARD},
+    ),
+    Case(
+        "payments.continue_",
+        lambda c: c.payments.continue_("pay_1", charge_id="ch_1"),
+        "POST",
+        "/v1/payments/pay_1/continue",
+        body={"charge_id": "ch_1"},
+    ),
+    Case(
+        "payments.preparations.retrieve",
+        lambda c: c.payments.preparations.retrieve("pay_1", "prep_1"),
+        "GET",
+        "/v1/payments/pay_1/preparations/prep_1",
+    ),
+    Case(
+        "routing_policy.validate",
+        lambda c: c.routing_policy.validate(document={"routes": []}),
+        "POST",
+        "/v1/routing-policy/validate",
+        body={"document": {"routes": []}},
+    ),
+    Case(
+        "routing_policy.replay",
+        lambda c: c.routing_policy.replay(days=7),
+        "POST",
+        "/v1/routing-policy/replay",
+        body={"days": 7},
+    ),
+    Case(
+        "routing_policy.draft.discard",
+        lambda c: c.routing_policy.draft.discard(),
+        "DELETE",
+        "/v1/routing-policy/draft",
+    ),
+    Case(
+        "routing_policy.draft.diff",
+        lambda c: c.routing_policy.draft.diff(),
+        "GET",
+        "/v1/routing-policy/draft/diff",
+    ),
+    Case(
+        "routing_policy.draft.publish",
+        lambda c: c.routing_policy.draft.publish(document_hash="h1"),
+        "POST",
+        "/v1/routing-policy/draft/publish",
+        body={"document_hash": "h1"},
+    ),
+    Case(
+        "routing_policy.versions.diff",
+        lambda c: c.routing_policy.versions.diff("rpv_1"),
+        "GET",
+        "/v1/routing-policy/versions/rpv_1/diff",
+    ),
+    Case(
+        "routing_policy.versions.restore",
+        lambda c: c.routing_policy.versions.restore("rpv_1"),
+        "POST",
+        "/v1/routing-policy/versions/rpv_1/restore",
+    ),
+    Case(
+        "routing_policy.test_cases.list",
+        lambda c: c.routing_policy.test_cases.list(),
+        "GET",
+        "/v1/routing-policy/test-cases",
+    ),
+    Case(
+        "routing_policy.test_cases.create",
+        lambda c: c.routing_policy.test_cases.create(name="n", sample={"currency": "TRY"}, expect={}),
+        "POST",
+        "/v1/routing-policy/test-cases",
+        body={"name": "n", "sample": {"currency": "TRY"}, "expect": {}},
+    ),
+    Case(
+        "routing_policy.test_cases.update",
+        lambda c: c.routing_policy.test_cases.update("tc_1", name="n", sample={"currency": "TRY"}, expect={}),
+        "PUT",
+        "/v1/routing-policy/test-cases/tc_1",
+        body={"name": "n", "sample": {"currency": "TRY"}, "expect": {}},
+    ),
+    Case(
+        "routing_policy.test_cases.delete",
+        lambda c: c.routing_policy.test_cases.delete("tc_1"),
+        "DELETE",
+        "/v1/routing-policy/test-cases/tc_1",
+    ),
+    Case(
+        "routing_policy.test_cases.run",
+        lambda c: c.routing_policy.test_cases.run(source="draft"),
+        "POST",
+        "/v1/routing-policy/test-cases/run",
+        body={"source": "draft"},
+    ),
+    Case(
+        "customers.pending_invoice_items.list",
+        lambda c: c.customers.pending_invoice_items.list("cus_1"),
+        "GET",
+        "/v1/customers/cus_1/pending-invoice-items",
+    ),
+    Case(
+        "customers.pending_invoice_items.add",
+        lambda c: c.customers.pending_invoice_items.add(
+            "cus_1", key="k", group_key="g", description="d", amount="100", currency="TRY"
+        ),
+        "POST",
+        "/v1/customers/cus_1/pending-invoice-items",
+        body={"key": "k", "group_key": "g", "description": "d", "amount": "100", "currency": "TRY"},
+    ),
+    Case(
+        "customers.pending_invoice_items.invoice",
+        lambda c: c.customers.pending_invoice_items.invoice("cus_1", currency="TRY"),
+        "POST",
+        "/v1/customers/cus_1/pending-invoice-items/invoice",
+        body={"currency": "TRY"},
+    ),
+    Case(
+        "customers.pending_invoice_items.void",
+        lambda c: c.customers.pending_invoice_items.void("cus_1", "pii_1"),
+        "POST",
+        "/v1/customers/cus_1/pending-invoice-items/pii_1/void",
+    ),
+    Case(
+        "products.prices.delete",
+        lambda c: c.products.prices.delete("prod_1", "price_1"),
+        "DELETE",
+        "/v1/products/prod_1/prices/price_1",
+    ),
+    Case(
+        "subscriptions.extend_trial",
+        lambda c: c.subscriptions.extend_trial("sub_1", trial_end_at="2026-02-01T00:00:00Z"),
+        "POST",
+        "/v1/subscriptions/sub_1/extend-trial",
+        body={"trial_end_at": "2026-02-01T00:00:00Z"},
+    ),
+    Case(
+        "subscriptions.retry_payment",
+        lambda c: c.subscriptions.retry_payment("sub_1"),
+        "POST",
+        "/v1/subscriptions/sub_1/retry-payment",
+    ),
+    Case(
+        "subscriptions.send_reminder",
+        lambda c: c.subscriptions.send_reminder("sub_1"),
+        "POST",
+        "/v1/subscriptions/sub_1/send-reminder",
+    ),
+    Case(
+        "subscriptions.stats",
+        lambda c: c.subscriptions.stats(),
+        "GET",
+        "/v1/subscriptions/stats",
+    ),
+    Case(
+        "invoices.summary",
+        lambda c: c.invoices.summary(),
+        "GET",
+        "/v1/invoices/summary",
+    ),
+    Case(
+        "account.delete",
+        lambda c: c.account.delete("acc_1"),
+        "DELETE",
+        "/v1/accounts/acc_1",
+    ),
+    Case(
+        "account.branding.retrieve",
+        lambda c: c.account.branding.retrieve(),
+        "GET",
+        "/v1/branding",
+    ),
+    Case(
+        "account.checkout_configuration.retrieve",
+        lambda c: c.account.checkout_configuration.retrieve(),
+        "GET",
+        "/v1/checkout-configuration",
+    ),
+    Case(
+        "account.checkout_configuration.update",
+        lambda c: c.account.checkout_configuration.update(texts={}),
+        "PATCH",
+        "/v1/checkout-configuration",
+        body={"texts": {}},
+    ),
+    Case(
+        "account.checkout_configuration.reset",
+        lambda c: c.account.checkout_configuration.reset(),
+        "POST",
+        "/v1/checkout-configuration/reset",
+    ),
+    Case(
+        "reports.today",
+        lambda c: c.reports.today(time_zone="Europe/Istanbul"),
+        "GET",
+        "/v1/reports/today",
+        {"time_zone": "Europe/Istanbul"},
+    ),
+    Case(
+        "webhooks.deliveries.retry_failed",
+        lambda c: c.webhooks.deliveries.retry_failed("wh_1"),
+        "POST",
+        "/v1/webhooks/wh_1/deliveries/retry-failed",
+    ),
 ]
 
 
@@ -784,7 +1214,8 @@ def _check(recorder: Recorder, case: Case) -> None:
     request = recorder.last
     assert request.method == case.method
     assert request.url.raw_path.split(b"?")[0].decode() == case.path
-    assert dict(request.url.params) == case.query
+    sent = {name: request.url.params.get_list(name) for name in request.url.params}
+    assert sent == {name: value if isinstance(value, list) else [value] for name, value in case.query.items()}
     if case.body is NO_BODY:
         assert request.content == b""
         assert "content-type" not in request.headers
@@ -815,7 +1246,7 @@ def _methods(resource: object) -> dict[str, list[str]]:
         found[prefix] = [name for name in names if inspect.ismethod(getattr(node, name))]
         for name in names:
             child = getattr(node, name)
-            if hasattr(child, "_http"):
+            if hasattr(child, "_http") and name != "with_raw_response":
                 walk(child, f"{prefix}.{name}")
 
     walk(resource, "client")

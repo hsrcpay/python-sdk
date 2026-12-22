@@ -6,10 +6,11 @@ Thanks for helping improve the HSRCPay Python SDK. Please read the [Code of Cond
 
 - **Tests required.** Bug fixes need a regression test, features need tests.
 - **uv for development.** `uv sync` installs the locked toolchain; commit `uv.lock` changes.
-- **Follow the API and the Node SDK.** Method names, retries, error parsing and validation mirror
-  [hsrcpay/node-sdk](https://github.com/hsrcpay/node-sdk). Keep the two in step when the API changes.
+- **Generated code.** Everything under `src/` is written by [sdkgen](https://github.com/hsrcpay/sdk-generator) from the
+  HSRCPay OpenAPI document and `sdkgen.yaml`; never edit it by hand. A missing feature goes into the generator or the
+  spec. The "Regenerate SDK" workflow does this every day.
 - **Small dependency tree.** Runtime dependencies are `httpx` and `typing_extensions` only. Ask before adding one.
-- **Deterministic tests.** No real network: use `httpx.MockTransport`. Sleep and jitter are injected.
+- **Deterministic tests.** No real network: use `httpx.MockTransport`. `tests/conftest.py` replaces sleep and jitter.
 - **Conventional commits**: `feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`. Breaking changes use `feat!:` or a
   `BREAKING CHANGE:` footer.
 
@@ -21,6 +22,7 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy
 uv run pytest
 uv build
+HSRCPAY_OPENAPI=openapi.json sdkgen generate   # regenerate src/
 ```
 
 ## Branching and releases

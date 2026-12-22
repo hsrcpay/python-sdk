@@ -3,7 +3,7 @@ from __future__ import annotations
 import httpx
 import pytest
 
-from hsrcpay import AsyncHsrcpayClient, HsrcpayClient, HsrcpayPublicClient, HsrcpayValidationError
+from hsrcpay import AsyncHsrcpayClient, HsrcpayClient, HsrcpayPublicClient, ValidationError
 from tests.conftest import PUBLISHABLE_KEY, Recorder, ok
 
 
@@ -19,27 +19,27 @@ def test_create_payment_moves_account_id_to_query(client: HsrcpayClient, recorde
 
 @pytest.mark.parametrize("amount", [5, 10.5, True])
 def test_create_payment_checks_amount(client: HsrcpayClient, recorder: Recorder, amount: object) -> None:
-    with pytest.raises(HsrcpayValidationError) as caught:
+    with pytest.raises(ValidationError) as caught:
         client.payments.create(amount=amount, currency="TRY")  # type: ignore[arg-type]
     assert "amount" in caught.value.issues[0]
     assert recorder.requests == []
-
-
-def test_manual_capture_with_installments_is_refused(client: HsrcpayClient) -> None:
-    with pytest.raises(HsrcpayValidationError, match="capture"):
-        client.payments.create(amount=1000, currency="TRY", installments=3, preferences={"capture": "manual"})
-
-
-def test_metadata_limit(client: HsrcpayClient) -> None:
-    with pytest.raises(HsrcpayValidationError, match="metadata"):
-        client.customers.create(name="Ada", metadata={str(i): "x" for i in range(101)})
 
 
 def test_list_returns_page(client: HsrcpayClient, recorder: Recorder) -> None:
     body = {"data": [{"id": "pay_1"}], "total": 1, "page": 1, "limit": 20, "pages": 1}
     recorder.replies.append(httpx.Response(200, json=body))
     page = client.payments.list(page=1)
-    assert page == body
+    assert page.data == body["data"]
+    assert (page.total, page.page, page.limit, page.pages) == (1, 1, 20, 1)
+    assert not page.has_next_page()
+
+
+def test_iterating_a_page_walks_every_page(client: HsrcpayClient, recorder: Recorder) -> None:
+    for number in (1, 2):
+        body = {"data": [{"id": f"pay_{number}"}], "total": 2, "page": number, "limit": 1, "pages": 2}
+        recorder.replies.append(httpx.Response(200, json=body))
+    assert [payment["id"] for payment in client.payments.list(limit=1)] == ["pay_1", "pay_2"]
+    assert dict(recorder.last.url.params) == {"limit": "1", "page": "2"}
 
 
 def test_refund_sends_body(client: HsrcpayClient, recorder: Recorder) -> None:

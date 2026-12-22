@@ -9,7 +9,6 @@ import httpx
 import pytest
 
 from hsrcpay import AsyncHsrcpayClient, HsrcpayClient
-from hsrcpay._http import AsyncHttp, SyncHttp
 
 SECRET_KEY = "sk_test_abc123"
 PUBLISHABLE_KEY = "pk_test_abc123"
@@ -54,26 +53,22 @@ def recorder() -> Recorder:
     return Recorder()
 
 
-def _patch_sleep(client: Any, recorder: Recorder, *, is_async: bool) -> None:
-    http = client._http
-    if is_async:
+@pytest.fixture(autouse=True)
+def _no_waiting(monkeypatch: pytest.MonkeyPatch, recorder: Recorder) -> None:
+    """Records the backoff instead of sleeping, without jitter."""
 
-        async def sleep(seconds: float) -> None:
-            recorder.sleeps.append(seconds)
+    async def sleep(seconds: float) -> None:
+        recorder.sleeps.append(seconds)
 
-        assert isinstance(http, AsyncHttp)
-        http._sleep = sleep
-    else:
-        assert isinstance(http, SyncHttp)
-        http._sleep = recorder.sleeps.append
-    http._rand = lambda: 0.0
+    monkeypatch.setattr("hsrcpay._http.time.sleep", recorder.sleeps.append)
+    monkeypatch.setattr("hsrcpay._http.asyncio.sleep", sleep)
+    monkeypatch.setattr("hsrcpay._http.random.random", lambda: 0.0)
 
 
 @pytest.fixture
 def client(recorder: Recorder) -> Iterator[HsrcpayClient]:
     http_client = httpx.Client(transport=httpx.MockTransport(recorder.handle))
     sdk = HsrcpayClient(SECRET_KEY, base_url=BASE_URL, http_client=http_client)
-    _patch_sleep(sdk, recorder, is_async=False)
     yield sdk
     http_client.close()
 
@@ -81,6 +76,4 @@ def client(recorder: Recorder) -> Iterator[HsrcpayClient]:
 @pytest.fixture
 def async_client(recorder: Recorder) -> AsyncHsrcpayClient:
     http_client = httpx.AsyncClient(transport=httpx.MockTransport(recorder.handle))
-    sdk = AsyncHsrcpayClient(SECRET_KEY, base_url=BASE_URL, http_client=http_client)
-    _patch_sleep(sdk, recorder, is_async=True)
-    return sdk
+    return AsyncHsrcpayClient(SECRET_KEY, base_url=BASE_URL, http_client=http_client)

@@ -14,6 +14,7 @@ Needs a secret key.
 | `webhooks.secret(id)` | `GET /v1/webhooks/:id/secret` |
 | `webhooks.deliveries.list(**params)` | `GET /v1/webhooks/deliveries` |
 | `webhooks.deliveries.retrieve(id)` | `GET /v1/webhooks/deliveries/:id` |
+| `webhooks.deliveries.retry_failed(id)` | `POST /v1/webhooks/:id/deliveries/retry-failed` |
 
 ```python
 hook = hsrcpay.webhooks.create(
@@ -32,12 +33,12 @@ Each delivery carries `X-Hsrcpay-Signature: sha256=<hex>`, the HMAC-SHA256 of th
 endpoint secret. Verify it against the **raw bytes**: parsing and re-serializing JSON changes the bytes.
 
 ```python
-from hsrcpay import WEBHOOK_SIGNATURE_HEADER, WebhookSignatureError, construct_webhook_event
+from hsrcpay import WebhookSignatureError, webhooks
 
 
 def handle(raw_body: bytes, headers: Mapping[str, str]) -> int:
     try:
-        event = construct_webhook_event(raw_body, headers.get(WEBHOOK_SIGNATURE_HEADER), WEBHOOK_SECRET)
+        event = webhooks.construct_event(raw_body, headers, WEBHOOK_SECRET)
     except WebhookSignatureError:
         return 400
     if already_processed(event["id"]):
@@ -46,8 +47,10 @@ def handle(raw_body: bytes, headers: Mapping[str, str]) -> int:
     return 200
 ```
 
-`verify_webhook_signature(payload, signature, secret)` returns a bool if you parse the body yourself. The comparison is
-constant time. `sign_webhook_payload(payload, secret)` builds a valid header for tests of your own handler.
+`webhooks.verify_signature(payload, signature, secret)` raises `WebhookSignatureError` when it does not verify; use it if
+you parse the body yourself. The second argument is the header value or all request headers, and `secret` may be a list
+while you rotate it. The comparison is constant time. The timestamped `Hsrcpay-Signature: t=...,v1=...` header is accepted
+too and refused when it is older than 5 minutes.
 
 ## Event shape
 

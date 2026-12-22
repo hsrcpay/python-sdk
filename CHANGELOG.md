@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0-rc.2](https://github.com/hsrcpay/python-sdk/compare/v1.0.0-rc.1...v1.0.0-rc.2) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* names and signatures change. UPGRADING.md lists each one.
+
+### Features
+
+* generate the SDK from the OpenAPI document with sdkgen ([#2](https://github.com/hsrcpay/python-sdk/issues/2)) ([47f50fe](https://github.com/hsrcpay/python-sdk/commit/47f50fe36f0f0b316f9875ded33bfc682b2ba3d9))
+
 ## [1.0.0-rc.1](https://github.com/hsrcpay/python-sdk/compare/v0.1.0...v1.0.0-rc.1) (2026-12-11)
 
 

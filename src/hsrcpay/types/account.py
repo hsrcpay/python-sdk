@@ -46,10 +46,20 @@ __all__ = [
     "AccountAuditLogAction",
     "AccountAuditLogActorType",
     "AccountCountry",
+    "AccountPartnerSuspension",
+    "AccountPartnerSuspensionLevel",
+    "AccountRequirement",
+    "AccountRequirementEffect",
+    "AccountRequirementListResult",
+    "AccountRequirementRetrieveResult",
+    "AccountRequirementRetrieveResultDocument",
+    "AccountRequirementSubject",
+    "AccountRequirementsStatus",
     "AccountSettings",
     "AccountSettingsMode",
     "AccountSettingsSettings",
     "AccountSettingsSettingsSchema",
+    "AccountUpdateResult",
     "Branding",
     "CheckoutConfiguration",
     "CheckoutConfigurationOptions",
@@ -88,6 +98,12 @@ __all__ = [
 #: Values of `AccountCountry`.
 AccountCountry: TypeAlias = Literal["US", "TR"]
 
+#: `restricted`: a requirement stops something of the whole account now. `attention_required`: at least one requirement is not closed. `clear`: none.
+AccountRequirementsStatus: TypeAlias = Literal["clear", "attention_required", "restricted"]
+
+#: Values of `AccountPartnerSuspensionLevel`.
+AccountPartnerSuspensionLevel: TypeAlias = Literal["workspace", "account"]
+
 #: Values of `UpdateAccountParamsTimezone`.
 UpdateAccountParamsTimezone: TypeAlias = Literal["Europe/Istanbul", "Europe/London", "Europe/Berlin", "Europe/Paris", "Europe/Moscow", "America/New_York", "America/Chicago", "America/Denver", "America/Los_Angeles", "America/Sao_Paulo", "Asia/Tokyo", "Asia/Shanghai", "Asia/Singapore", "Asia/Dubai", "Asia/Kolkata", "Asia/Bangkok", "Australia/Sydney", "Australia/Melbourne", "Africa/Johannesburg", "Africa/Cairo", "Pacific/Auckland", "Pacific/Honolulu", "UTC"]
 
@@ -120,6 +136,68 @@ class Account(TypedDict, total=False):
     updated_at: Required[str]
     object: Required[Literal["account"]]
 
+    #: `restricted`: a requirement stops something of the whole account now. `attention_required`: at least one requirement is not closed. `clear`: none.
+    requirements_status: Required[AccountRequirementsStatus]
+
+    #: Requirements that are not accepted or canceled, oldest first.
+    requirements: Required[List[AccountRequirement]]
+
+    #: The partner of the account stopped new payments: of this account, or of its whole workspace. Renewals wait; refunds and payments already running go on. Only the partner or HSRCPay lifts it.
+    partner_suspension: Required[Optional[AccountPartnerSuspension]]
+
+
+class AccountRequirement(TypedDict, total=False):
+    """`AccountRequirement`."""
+
+    object: Required[Literal["account_requirement"]]
+    id: Required[str]
+    account_id: Required[str]
+    kind: Required[str]
+    kyc: Required[bool]
+    subject: Required[AccountRequirementSubject]
+    asks: Required[List[str]]
+    effects: Required[List[AccountRequirementEffect]]
+    notice: Required[bool]
+    note: Required[Optional[str]]
+    status: Required[str]
+    decision_note: Required[Optional[str]]
+    next_effect_at: Required[Optional[str]]
+    submitted_at: Required[Optional[str]]
+    decided_at: Required[Optional[str]]
+    created_at: Required[str]
+    updated_at: Required[str]
+
+
+class AccountRequirementSubject(TypedDict, total=False):
+    """`AccountRequirementSubject`."""
+
+    type: Required[str]
+    id: Required[str]
+
+
+#: `AccountRequirementEffect`.
+AccountRequirementEffect = TypedDict(
+    "AccountRequirementEffect",
+    {
+        "id": "Required[str]",
+        "stop": "Required[str]",
+        "when": "Required[Optional[Dict[str, str]]]",
+        "from": "Required[Any]",
+        "in_force": "Required[bool]",
+    },
+    total=False,
+)
+
+
+class AccountPartnerSuspension(TypedDict, total=False):
+    """The partner of the account stopped new payments: of this account, or of its whole workspace. Renewals wait; refunds and payments already running go on. Only the partner or HSRCPay lifts it.
+    """
+
+    partner_id: Required[str]
+    level: Required[AccountPartnerSuspensionLevel]
+    reason: Required[str]
+    at: Required[str]
+
 
 class UpdateAccountParams(TypedDict, total=False):
     """`UpdateAccountParams`."""
@@ -128,6 +206,23 @@ class UpdateAccountParams(TypedDict, total=False):
     country: AccountCountry
     timezone: UpdateAccountParamsTimezone
     metadata: Metadata
+
+
+class AccountUpdateResult(TypedDict, total=False):
+    """`AccountUpdateResult`."""
+
+    id: Required[str]
+    workspace_id: Required[Optional[str]]
+    name: Required[str]
+    country: Required[AccountCountry]
+    timezone: Required[str]
+    prod_account_id: Required[Optional[str]]
+    deleted: Required[bool]
+    metadata: Required[Metadata]
+    platform_billing_currency: Required[str]
+    created_at: Required[str]
+    updated_at: Required[str]
+    object: Required[Literal["account"]]
 
 
 class AccountSettings(TypedDict, total=False):
@@ -540,3 +635,65 @@ class ResetCheckoutConfigurationParams(TypedDict, total=False):
 
     #: Account whose checkout configuration is reset.
     account_id: str
+
+
+class AccountRequirementRetrieveResult(TypedDict, total=False):
+    """`AccountRequirementRetrieveResult`."""
+
+    object: Required[Literal["account_requirement"]]
+    id: Required[str]
+    account_id: Required[str]
+    kind: Required[str]
+    kyc: Required[bool]
+    subject: Required[AccountRequirementSubject]
+    asks: Required[List[str]]
+    effects: Required[List[AccountRequirementEffect]]
+    notice: Required[bool]
+    note: Required[Optional[str]]
+    status: Required[str]
+    decision_note: Required[Optional[str]]
+    next_effect_at: Required[Optional[str]]
+    submitted_at: Required[Optional[str]]
+    decided_at: Required[Optional[str]]
+    created_at: Required[str]
+    updated_at: Required[str]
+
+    #: This caller may upload documents and submit now: the requirement waits for the merchant and the caller may update the account.
+    can_submit: Required[bool]
+    documents: Required[List[AccountRequirementRetrieveResultDocument]]
+
+
+class AccountRequirementRetrieveResultDocument(TypedDict, total=False):
+    """`AccountRequirementRetrieveResultDocument`."""
+
+    id: Required[str]
+    ask: Required[str]
+    name: Required[str]
+    content_type: Required[str]
+    size_bytes: Required[int]
+    created_at: Required[str]
+
+
+class AccountRequirementListResult(TypedDict, total=False):
+    """`AccountRequirementListResult`."""
+
+    object: Required[Literal["account_requirement"]]
+    id: Required[str]
+    account_id: Required[str]
+    kind: Required[str]
+    kyc: Required[bool]
+    subject: Required[AccountRequirementSubject]
+    asks: Required[List[str]]
+    effects: Required[List[AccountRequirementEffect]]
+    notice: Required[bool]
+    note: Required[Optional[str]]
+    status: Required[str]
+    decision_note: Required[Optional[str]]
+    next_effect_at: Required[Optional[str]]
+    submitted_at: Required[Optional[str]]
+    decided_at: Required[Optional[str]]
+    created_at: Required[str]
+    updated_at: Required[str]
+
+    #: This caller may upload documents and submit now: the requirement waits for the merchant and the caller may update the account.
+    can_submit: Required[bool]

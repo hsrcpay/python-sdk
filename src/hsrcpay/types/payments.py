@@ -17,9 +17,13 @@ __all__ = [
     "AvailablePaymentMethodsMethod",
     "BrowserDriver",
     "CardData",
+    "CardLookup",
+    "CardLookupCard",
+    "CardLookupParams",
     "ConfirmPaymentParams",
     "ConfirmPaymentParamsPayerIdentity",
     "ConfirmPaymentParamsPreferences",
+    "ConfirmPaymentParamsPreferencesCard",
     "ContinuePaymentParams",
     "CreatePaymentParams",
     "CreatePaymentParamsPreferences",
@@ -182,7 +186,7 @@ class RetrievePaymentParams(TypedDict, total=False):
     #: When true, embed `charges` on each payment.
     include_charges: bool
 
-    #: When true, embed `routing_plans` (core shape) on each payment.
+    #: When true, embed `routing_plans` on each payment.
     include_routing_plans: bool
 
     #: When true, embed timeline `events` for each payment.
@@ -591,7 +595,7 @@ class ListPaymentsParams(TypedDict, total=False):
     #: When true, embed `charges` on each payment.
     include_charges: bool
 
-    #: When true, embed `routing_plans` (core shape) on each payment.
+    #: When true, embed `routing_plans` on each payment.
     include_routing_plans: bool
 
     #: When true, embed timeline `events` for each payment.
@@ -728,10 +732,16 @@ class ConfirmPaymentParamsPreferences(TypedDict, total=False):
 
     methodKinds: List[CreatePaymentParamsPreferencesMethodKind]
     capture: CreatePaymentParamsPreferencesCapture
-    card: CreatePaymentParamsPreferencesCard
+    card: ConfirmPaymentParamsPreferencesCard
     reuse: CreatePaymentParamsPreferencesReuse
     channel: CreatePaymentParamsPreferencesChannel
     configIds: List[str]
+
+
+class ConfirmPaymentParamsPreferencesCard(TypedDict, total=False):
+    """`ConfirmPaymentParamsPreferencesCard`."""
+
+    authentication: Required[CreatePaymentParamsPreferencesCardAuthentication]
 
 
 class ConfirmPaymentParamsPayerIdentity(TypedDict, total=False):
@@ -1050,3 +1060,66 @@ class PaymentTimelineEntryDefaultText(TypedDict, total=False):
 
     title: Required[str]
     description: Required[str]
+
+
+class CardLookupParams(TypedDict, total=False):
+    """`CardLookupParams`."""
+
+
+    #: Account of a dashboard user; API keys carry their own.
+    account_id: str
+
+    #: The first 6 to 8 digits of the card number. Never send more: the full number goes to prepare or confirm.
+    bin: Required[str]
+
+    #: The payment the card is for: its amount, currency, preferences and metadata are used.
+    payment_id: str
+
+    #: Without `payment_id`: the amount in minor units the options are for.
+    amount: int
+
+    #: Without `payment_id`: ISO 4217 currency of `amount`.
+    currency: str
+
+    #: Drivers the browser can run (`stripe`, `razorpay`, `felix`). Absent on confirm: the ones listed at prepare. Absent on continue: the plan as built; `[]` (a reload left the card fields empty) skips the remaining browser steps.
+    drivers: List[BrowserDriver]
+
+
+class CardLookup(TypedDict, total=False):
+    """`CardLookup`."""
+
+    object: Required[Literal["card_lookup"]]
+
+    #: The first 6 digits of the BIN looked up.
+    bin: Required[str]
+
+    #: What the BIN data knows about the card.
+    card: Required[CardLookupCard]
+    options: Required[PaymentPreparationOptions]
+
+    #: Whether any route can pay this card for the amount.
+    payable: Required[bool]
+
+    #: Amount (minor units) the options were computed for.
+    amount: Required[float]
+    currency: Required[str]
+
+    #: The payment the lookup was made for, when one was sent.
+    payment_id: Required[Optional[str]]
+
+
+class CardLookupCard(TypedDict, total=False):
+    """What the BIN data knows about the card."""
+
+    brand: Required[Optional[str]]
+
+    #: Card network the route would process the card on.
+    network: Required[Optional[str]]
+
+    #: `credit`, `debit` or `prepaid` (`credit` when the BIN data does not say).
+    funding: Required[str]
+
+    #: Issuer country against the account country; null when the issuer country is unknown.
+    origin: Required[Optional[PaymentProviderConfigFeeRuleCardOrigin]]
+    issuer: Required[Optional[str]]
+    issuer_country: Required[Optional[str]]

@@ -300,6 +300,7 @@ class Invoices:
 
         Args:
             account_id: Account to attach the invoice to.
+            due_at: ISO-8601 instant the customer pays by; without it the billing settings decide when the invoice is finalized. A past one makes the invoice overdue as soon as it is open. An invoice that is charged automatically cannot be finalized before it.
         """
         request = _invoices_create(
             customer_id,
@@ -461,6 +462,7 @@ class InvoicesWithRawResponse:
 
         Args:
             account_id: Account to attach the invoice to.
+            due_at: ISO-8601 instant the customer pays by; without it the billing settings decide when the invoice is finalized. A past one makes the invoice overdue as soon as it is open. An invoice that is charged automatically cannot be finalized before it.
         """
         request = _invoices_create(
             customer_id,
@@ -629,6 +631,7 @@ class AsyncInvoices:
 
         Args:
             account_id: Account to attach the invoice to.
+            due_at: ISO-8601 instant the customer pays by; without it the billing settings decide when the invoice is finalized. A past one makes the invoice overdue as soon as it is open. An invoice that is charged automatically cannot be finalized before it.
         """
         request = _invoices_create(
             customer_id,
@@ -790,6 +793,7 @@ class AsyncInvoicesWithRawResponse:
 
         Args:
             account_id: Account to attach the invoice to.
+            due_at: ISO-8601 instant the customer pays by; without it the billing settings decide when the invoice is finalized. A past one makes the invoice overdue as soon as it is open. An invoice that is charged automatically cannot be finalized before it.
         """
         request = _invoices_create(
             customer_id,
@@ -958,21 +962,27 @@ class InvoiceLineItems:
         *,
         type: PendingInvoiceItemInvoiceResultLineType,
         description: str,
-        amount: Any,
+        amount: int,
         currency: Currency,
         quantity: Union[float, NotGiven] = NOT_GIVEN,
-        unit_amount: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        unit_amount: Union[Optional[int], NotGiven] = NOT_GIVEN,
         subscription_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         subscription_item_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         price_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        period_start: Union[Optional[Any], NotGiven] = NOT_GIVEN,
-        period_end: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        period_start: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        period_end: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> PendingInvoiceItemInvoiceResultLine:
         """Adds a line item to a DRAFT invoice.
 
         `POST /v1/invoices/{id}/lines`
+
+        Args:
+            amount: Minor units.
+            unit_amount: Minor units.
+            period_start: ISO-8601 instant. Start of the period the line covers; shown on the invoice.
+            period_end: ISO-8601 instant. End of the period the line covers, not before `period_start`.
         """
         request = _invoices_lines_add(
             invoice_id,
@@ -1030,21 +1040,27 @@ class InvoiceLineItemsWithRawResponse:
         *,
         type: PendingInvoiceItemInvoiceResultLineType,
         description: str,
-        amount: Any,
+        amount: int,
         currency: Currency,
         quantity: Union[float, NotGiven] = NOT_GIVEN,
-        unit_amount: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        unit_amount: Union[Optional[int], NotGiven] = NOT_GIVEN,
         subscription_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         subscription_item_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         price_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        period_start: Union[Optional[Any], NotGiven] = NOT_GIVEN,
-        period_end: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        period_start: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        period_end: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[PendingInvoiceItemInvoiceResultLine]:
         """Adds a line item to a DRAFT invoice.
 
         `POST /v1/invoices/{id}/lines`
+
+        Args:
+            amount: Minor units.
+            unit_amount: Minor units.
+            period_start: ISO-8601 instant. Start of the period the line covers; shown on the invoice.
+            period_end: ISO-8601 instant. End of the period the line covers, not before `period_start`.
         """
         request = _invoices_lines_add(
             invoice_id,
@@ -1110,21 +1126,27 @@ class AsyncInvoiceLineItems:
         *,
         type: PendingInvoiceItemInvoiceResultLineType,
         description: str,
-        amount: Any,
+        amount: int,
         currency: Currency,
         quantity: Union[float, NotGiven] = NOT_GIVEN,
-        unit_amount: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        unit_amount: Union[Optional[int], NotGiven] = NOT_GIVEN,
         subscription_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         subscription_item_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         price_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        period_start: Union[Optional[Any], NotGiven] = NOT_GIVEN,
-        period_end: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        period_start: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        period_end: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> PendingInvoiceItemInvoiceResultLine:
         """Adds a line item to a DRAFT invoice.
 
         `POST /v1/invoices/{id}/lines`
+
+        Args:
+            amount: Minor units.
+            unit_amount: Minor units.
+            period_start: ISO-8601 instant. Start of the period the line covers; shown on the invoice.
+            period_end: ISO-8601 instant. End of the period the line covers, not before `period_start`.
         """
         request = _invoices_lines_add(
             invoice_id,
@@ -1182,21 +1204,27 @@ class AsyncInvoiceLineItemsWithRawResponse:
         *,
         type: PendingInvoiceItemInvoiceResultLineType,
         description: str,
-        amount: Any,
+        amount: int,
         currency: Currency,
         quantity: Union[float, NotGiven] = NOT_GIVEN,
-        unit_amount: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        unit_amount: Union[Optional[int], NotGiven] = NOT_GIVEN,
         subscription_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         subscription_item_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         price_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        period_start: Union[Optional[Any], NotGiven] = NOT_GIVEN,
-        period_end: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        period_start: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        period_end: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[PendingInvoiceItemInvoiceResultLine]:
         """Adds a line item to a DRAFT invoice.
 
         `POST /v1/invoices/{id}/lines`
+
+        Args:
+            amount: Minor units.
+            unit_amount: Minor units.
+            period_start: ISO-8601 instant. Start of the period the line covers; shown on the invoice.
+            period_end: ISO-8601 instant. End of the period the line covers, not before `period_start`.
         """
         request = _invoices_lines_add(
             invoice_id,

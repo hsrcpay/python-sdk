@@ -147,7 +147,7 @@ class Webhooks:
         self,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> List[Webhook]:
         """All webhook endpoints registered for the account (or filtered scope).
@@ -237,7 +237,7 @@ class WebhooksWithRawResponse:
         self,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[List[Webhook]]:
         """All webhook endpoints registered for the account (or filtered scope).
@@ -334,7 +334,7 @@ class AsyncWebhooks:
         self,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> List[Webhook]:
         """All webhook endpoints registered for the account (or filtered scope).
@@ -424,7 +424,7 @@ class AsyncWebhooksWithRawResponse:
         self,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[List[Webhook]]:
         """All webhook endpoints registered for the account (or filtered scope).

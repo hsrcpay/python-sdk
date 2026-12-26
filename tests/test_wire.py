@@ -83,6 +83,16 @@ CASES = [
         "/v1/payments/pay_1/timeline",
         {"limit": "10"},
     ),
+    Case(
+        "payments.lookup_card",
+        lambda c: c.payments.lookup_card(
+            bin="42424242", amount=2500, currency="TRY", drivers=["stripe"], account_id="acc_1"
+        ),
+        "POST",
+        "/v1/payments/card_lookup",
+        {"account_id": "acc_1"},
+        {"bin": "42424242", "amount": 2500, "currency": "TRY", "drivers": ["stripe"]},
+    ),
     # charges, refunds, disputes, transactions
     Case(
         "charges.retrieve",
@@ -505,11 +515,11 @@ CASES = [
     Case(
         "payment_links.create",
         lambda c: c.payment_links.create(
-            name="Donate", currency="TRY", amount_mode="CUSTOMER_INPUT", customer_input_min=100
+            name="Donate", currency="TRY", amount_mode="CUSTOMER_INPUT", customer_input_min="100"
         ),
         "POST",
         "/v1/payment-links",
-        body={"name": "Donate", "currency": "TRY", "amount_mode": "CUSTOMER_INPUT", "customer_input_min": 100},
+        body={"name": "Donate", "currency": "TRY", "amount_mode": "CUSTOMER_INPUT", "customer_input_min": "100"},
     ),
     Case(
         "payment_links.update",
@@ -747,6 +757,24 @@ CASES = [
         "GET",
         "/v1/accounts/acc_1/activity/42",
     ),
+    Case(
+        "account.requirements.list",
+        lambda c: c.account.requirements.list("acc_1"),
+        "GET",
+        "/v1/accounts/acc_1/requirements",
+    ),
+    Case(
+        "account.requirements.retrieve",
+        lambda c: c.account.requirements.retrieve("acc_1", "req_1"),
+        "GET",
+        "/v1/accounts/acc_1/requirements/req_1",
+    ),
+    Case(
+        "account.requirements.submit",
+        lambda c: c.account.requirements.submit("acc_1", "req_1"),
+        "POST",
+        "/v1/accounts/acc_1/requirements/req_1/submit",
+    ),
     Case("webhooks.list", lambda c: c.webhooks.list(), "GET", "/v1/webhooks"),
     Case("webhooks.retrieve", lambda c: c.webhooks.retrieve("wh_1"), "GET", "/v1/webhooks/wh_1"),
     Case("webhooks.delete", lambda c: c.webhooks.delete("wh_1"), "DELETE", "/v1/webhooks/wh_1"),
@@ -826,10 +854,17 @@ CASES = [
     ),
     Case(
         "wallets.list",
-        lambda c: c.wallets.list(status="active", include_archived="true"),
+        lambda c: c.wallets.list(status="active", include_archived=True),
         "GET",
         "/v1/wallets",
         {"status": "active", "include_archived": "true"},
+    ),
+    Case(
+        "customers.list (false filters)",
+        lambda c: c.customers.list(guest="false", has_active_subscription="true", include_stats=False),
+        "GET",
+        "/v1/customers",
+        {"guest": "false", "has_active_subscription": "true", "include_stats": "false"},
     ),
     Case(
         "wallets.update",
@@ -1106,11 +1141,11 @@ CASES = [
     Case(
         "customers.pending_invoice_items.add",
         lambda c: c.customers.pending_invoice_items.add(
-            "cus_1", key="k", group_key="g", description="d", amount="100", currency="TRY"
+            "cus_1", key="k", group_key="g", description="d", amount=100, currency="TRY"
         ),
         "POST",
         "/v1/customers/cus_1/pending-invoice-items",
-        body={"key": "k", "group_key": "g", "description": "d", "amount": "100", "currency": "TRY"},
+        body={"key": "k", "group_key": "g", "description": "d", "amount": 100, "currency": "TRY"},
     ),
     Case(
         "customers.pending_invoice_items.invoice",

@@ -103,7 +103,7 @@ class ListWalletsParams(TypedDict, total=False):
     customer_id: str
     currency: Currency
     status: WalletStatus
-    include_archived: str
+    include_archived: bool
     page: float
     limit: float
 
@@ -130,6 +130,8 @@ class CreditWalletParamsGrant(TypedDict, total=False):
     """Credits given balance instead of cash: spent first, never paid out, gone after `expires_at`."""
 
     kind: Required[CreditWalletParamsGrantKind]
+
+    #: ISO-8601 instant.
     expires_at: str
 
 

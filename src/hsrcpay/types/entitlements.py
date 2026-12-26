@@ -302,7 +302,11 @@ class CreateEntitlementGrantParams(TypedDict, total=False):
     value: Required[Union[CreateEntitlementGrantParamsValueBoolean, CreateEntitlementGrantParamsValueConfig, CreateEntitlementGrantParamsValueCapacity, CreateEntitlementGrantParamsValueMetered, CreateEntitlementGrantParamsValueRate, CreateEntitlementGrantParamsValueCredit]]
     mode: EntitlementGrantMode
     reason: Optional[str]
+
+    #: ISO-8601 instant.
     starts_at: Optional[str]
+
+    #: ISO-8601 instant.
     expires_at: Optional[str]
 
 

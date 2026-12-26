@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from ..types.payments import (
         AvailablePaymentMethods,
         BrowserDriver,
+        CardLookup,
         ConfirmPaymentParamsPayerIdentity,
         ConfirmPaymentParamsPreferences,
         CreatePaymentParamsPreferences,
@@ -358,6 +359,34 @@ def _payments_timeline(payment_id: str, limit: Any, starting_after: Any) -> Requ
     )
 
 
+def _payments_lookup_card(
+    bin: Any,
+    account_id: Any,
+    payment_id: Any,
+    amount: Any,
+    currency: Any,
+    drivers: Any,
+) -> Request:
+    return prepare(
+        "POST",
+        "/v1/payments/card_lookup",
+        {
+            "bin": bin,
+            "account_id": account_id,
+            "payment_id": payment_id,
+            "amount": amount,
+            "currency": currency,
+            "drivers": drivers,
+        },
+        model="CardLookupParams",
+        label="payments.lookup_card params",
+        query=("account_id",),
+        empty_body=True,
+        idempotent=True,
+        kind="data",
+    )
+
+
 def _payments_preparations_retrieve(payment_id: str, preparation_id: str) -> Request:
     return prepare(
         "GET",
@@ -550,7 +579,7 @@ class Payments:
         Args:
             account_id: Must match the payment’s account; combined with actor when omitted.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -627,7 +656,7 @@ class Payments:
             created_to: ISO-8601 instant, included.
             search: Payment id, customer email or name, provider.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -862,6 +891,32 @@ class Payments:
         request = _payments_timeline(payment_id, limit, starting_after)
         return cast("PaymentTimeline", self._http.call(request, request_options))
 
+    def lookup_card(
+        self,
+        *,
+        bin: str,
+        account_id: Union[str, NotGiven] = NOT_GIVEN,
+        payment_id: Union[str, NotGiven] = NOT_GIVEN,
+        amount: Union[int, NotGiven] = NOT_GIVEN,
+        currency: Union[str, NotGiven] = NOT_GIVEN,
+        drivers: Union[List[BrowserDriver], NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CardLookup:
+        """Card facts of a BIN (brand, network, funding, issuer, domestic or international) and the installment counts a route can pay with it for an amount, before the card is entered in full. Nothing is stored and no card data is sent. A hint only: prepare and confirm decide again on the full card, so an installment count missing there is refused.
+
+        `POST /v1/payments/card_lookup`
+
+        Args:
+            bin: The first 6 to 8 digits of the card number. Never send more: the full number goes to prepare or confirm.
+            account_id: Account of a dashboard user; API keys carry their own.
+            payment_id: The payment the card is for: its amount, currency, preferences and metadata are used.
+            amount: Without `payment_id`: the amount in minor units the options are for.
+            currency: Without `payment_id`: ISO 4217 currency of `amount`.
+            drivers: Drivers the browser can run (`stripe`, `razorpay`, `felix`). Absent on confirm: the ones listed at prepare. Absent on continue: the plan as built; `[]` (a reload left the card fields empty) skips the remaining browser steps.
+        """
+        request = _payments_lookup_card(bin, account_id, payment_id, amount, currency, drivers)
+        return cast("CardLookup", self._http.call(request, request_options))
+
 
 class PaymentsWithRawResponse:
     """The `payments` API.
@@ -938,7 +993,7 @@ class PaymentsWithRawResponse:
         Args:
             account_id: Must match the payment’s account; combined with actor when omitted.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -1015,7 +1070,7 @@ class PaymentsWithRawResponse:
             created_to: ISO-8601 instant, included.
             search: Payment id, customer email or name, provider.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -1260,6 +1315,32 @@ class PaymentsWithRawResponse:
         request = _payments_timeline(payment_id, limit, starting_after)
         return cast("APIResponse[PaymentTimeline]", self._http.call_raw(request, request_options))
 
+    def lookup_card(
+        self,
+        *,
+        bin: str,
+        account_id: Union[str, NotGiven] = NOT_GIVEN,
+        payment_id: Union[str, NotGiven] = NOT_GIVEN,
+        amount: Union[int, NotGiven] = NOT_GIVEN,
+        currency: Union[str, NotGiven] = NOT_GIVEN,
+        drivers: Union[List[BrowserDriver], NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> APIResponse[CardLookup]:
+        """Card facts of a BIN (brand, network, funding, issuer, domestic or international) and the installment counts a route can pay with it for an amount, before the card is entered in full. Nothing is stored and no card data is sent. A hint only: prepare and confirm decide again on the full card, so an installment count missing there is refused.
+
+        `POST /v1/payments/card_lookup`
+
+        Args:
+            bin: The first 6 to 8 digits of the card number. Never send more: the full number goes to prepare or confirm.
+            account_id: Account of a dashboard user; API keys carry their own.
+            payment_id: The payment the card is for: its amount, currency, preferences and metadata are used.
+            amount: Without `payment_id`: the amount in minor units the options are for.
+            currency: Without `payment_id`: ISO 4217 currency of `amount`.
+            drivers: Drivers the browser can run (`stripe`, `razorpay`, `felix`). Absent on confirm: the ones listed at prepare. Absent on continue: the plan as built; `[]` (a reload left the card fields empty) skips the remaining browser steps.
+        """
+        request = _payments_lookup_card(bin, account_id, payment_id, amount, currency, drivers)
+        return cast("APIResponse[CardLookup]", self._http.call_raw(request, request_options))
+
 
 class AsyncPayments:
     """The `payments` API."""
@@ -1338,7 +1419,7 @@ class AsyncPayments:
         Args:
             account_id: Must match the payment’s account; combined with actor when omitted.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -1415,7 +1496,7 @@ class AsyncPayments:
             created_to: ISO-8601 instant, included.
             search: Payment id, customer email or name, provider.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -1655,6 +1736,32 @@ class AsyncPayments:
         request = _payments_timeline(payment_id, limit, starting_after)
         return cast("PaymentTimeline", await self._http.call(request, request_options))
 
+    async def lookup_card(
+        self,
+        *,
+        bin: str,
+        account_id: Union[str, NotGiven] = NOT_GIVEN,
+        payment_id: Union[str, NotGiven] = NOT_GIVEN,
+        amount: Union[int, NotGiven] = NOT_GIVEN,
+        currency: Union[str, NotGiven] = NOT_GIVEN,
+        drivers: Union[List[BrowserDriver], NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CardLookup:
+        """Card facts of a BIN (brand, network, funding, issuer, domestic or international) and the installment counts a route can pay with it for an amount, before the card is entered in full. Nothing is stored and no card data is sent. A hint only: prepare and confirm decide again on the full card, so an installment count missing there is refused.
+
+        `POST /v1/payments/card_lookup`
+
+        Args:
+            bin: The first 6 to 8 digits of the card number. Never send more: the full number goes to prepare or confirm.
+            account_id: Account of a dashboard user; API keys carry their own.
+            payment_id: The payment the card is for: its amount, currency, preferences and metadata are used.
+            amount: Without `payment_id`: the amount in minor units the options are for.
+            currency: Without `payment_id`: ISO 4217 currency of `amount`.
+            drivers: Drivers the browser can run (`stripe`, `razorpay`, `felix`). Absent on confirm: the ones listed at prepare. Absent on continue: the plan as built; `[]` (a reload left the card fields empty) skips the remaining browser steps.
+        """
+        request = _payments_lookup_card(bin, account_id, payment_id, amount, currency, drivers)
+        return cast("CardLookup", await self._http.call(request, request_options))
+
 
 class AsyncPaymentsWithRawResponse:
     """The `payments` API.
@@ -1731,7 +1838,7 @@ class AsyncPaymentsWithRawResponse:
         Args:
             account_id: Must match the payment’s account; combined with actor when omitted.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -1808,7 +1915,7 @@ class AsyncPaymentsWithRawResponse:
             created_to: ISO-8601 instant, included.
             search: Payment id, customer email or name, provider.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -2068,6 +2175,32 @@ class AsyncPaymentsWithRawResponse:
         request = _payments_timeline(payment_id, limit, starting_after)
         return cast("APIResponse[PaymentTimeline]", await self._http.call_raw(request, request_options))
 
+    async def lookup_card(
+        self,
+        *,
+        bin: str,
+        account_id: Union[str, NotGiven] = NOT_GIVEN,
+        payment_id: Union[str, NotGiven] = NOT_GIVEN,
+        amount: Union[int, NotGiven] = NOT_GIVEN,
+        currency: Union[str, NotGiven] = NOT_GIVEN,
+        drivers: Union[List[BrowserDriver], NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> APIResponse[CardLookup]:
+        """Card facts of a BIN (brand, network, funding, issuer, domestic or international) and the installment counts a route can pay with it for an amount, before the card is entered in full. Nothing is stored and no card data is sent. A hint only: prepare and confirm decide again on the full card, so an installment count missing there is refused.
+
+        `POST /v1/payments/card_lookup`
+
+        Args:
+            bin: The first 6 to 8 digits of the card number. Never send more: the full number goes to prepare or confirm.
+            account_id: Account of a dashboard user; API keys carry their own.
+            payment_id: The payment the card is for: its amount, currency, preferences and metadata are used.
+            amount: Without `payment_id`: the amount in minor units the options are for.
+            currency: Without `payment_id`: ISO 4217 currency of `amount`.
+            drivers: Drivers the browser can run (`stripe`, `razorpay`, `felix`). Absent on confirm: the ones listed at prepare. Absent on continue: the plan as built; `[]` (a reload left the card fields empty) skips the remaining browser steps.
+        """
+        request = _payments_lookup_card(bin, account_id, payment_id, amount, currency, drivers)
+        return cast("APIResponse[CardLookup]", await self._http.call_raw(request, request_options))
+
 
 class PaymentPreparations:
     """The `payments.preparations` API."""
@@ -2200,7 +2333,7 @@ class PublicPayments:
         Args:
             account_id: Must match the payment’s account; combined with actor when omitted.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -2353,7 +2486,7 @@ class PublicPaymentsWithRawResponse:
         Args:
             account_id: Must match the payment’s account; combined with actor when omitted.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -2513,7 +2646,7 @@ class AsyncPublicPayments:
         Args:
             account_id: Must match the payment’s account; combined with actor when omitted.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.
@@ -2671,7 +2804,7 @@ class AsyncPublicPaymentsWithRawResponse:
         Args:
             account_id: Must match the payment’s account; combined with actor when omitted.
             include_charges: When true, embed `charges` on each payment.
-            include_routing_plans: When true, embed `routing_plans` (core shape) on each payment.
+            include_routing_plans: When true, embed `routing_plans` on each payment.
             include_events: When true, embed timeline `events` for each payment.
             include_customer: When true, embed linked `customer` on each payment.
             include_payment_method: When true, add `provider_identifier`, `payment_method_summary` (brand, last4) and `platform_fee` from the newest charge.

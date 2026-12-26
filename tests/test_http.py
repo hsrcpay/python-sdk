@@ -123,7 +123,7 @@ def test_non_json_error_body(client: HsrcpayClient, recorder: Recorder) -> None:
 
 def test_query_flags(client: HsrcpayClient, recorder: Recorder) -> None:
     client.payments.list(limit=10, include_charges=True, include_events=False)
-    assert dict(recorder.last.url.params) == {"limit": "10", "include_charges": "true"}
+    assert dict(recorder.last.url.params) == {"limit": "10", "include_charges": "true", "include_events": "false"}
 
 
 def test_path_ids_are_encoded(client: HsrcpayClient, recorder: Recorder) -> None:

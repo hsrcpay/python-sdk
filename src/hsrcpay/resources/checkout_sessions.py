@@ -741,7 +741,7 @@ class PublicCheckoutSessions:
         self,
         token: str,
         *,
-        amount: Any,
+        amount: int,
         request_options: Optional[RequestOptions] = None,
     ) -> CheckoutSession:
         """Publishable-key + session token only. Updates amount when `amount_mode` is `CUSTOMER_INPUT` and recomputes `final_amount`.
@@ -814,7 +814,7 @@ class PublicCheckoutSessionsWithRawResponse:
         self,
         token: str,
         *,
-        amount: Any,
+        amount: int,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[CheckoutSession]:
         """Publishable-key + session token only. Updates amount when `amount_mode` is `CUSTOMER_INPUT` and recomputes `final_amount`.
@@ -889,7 +889,7 @@ class AsyncPublicCheckoutSessions:
         self,
         token: str,
         *,
-        amount: Any,
+        amount: int,
         request_options: Optional[RequestOptions] = None,
     ) -> CheckoutSession:
         """Publishable-key + session token only. Updates amount when `amount_mode` is `CUSTOMER_INPUT` and recomputes `final_amount`.
@@ -962,7 +962,7 @@ class AsyncPublicCheckoutSessionsWithRawResponse:
         self,
         token: str,
         *,
-        amount: Any,
+        amount: int,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[CheckoutSession]:
         """Publishable-key + session token only. Updates amount when `amount_mode` is `CUSTOMER_INPUT` and recomputes `final_amount`.

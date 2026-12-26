@@ -303,7 +303,7 @@ class Subscriptions:
         wallet_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         trial_period_days: Union[Optional[int], NotGiven] = NOT_GIVEN,
-        billing_cycle_anchor: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        billing_cycle_anchor: Union[Optional[str], NotGiven] = NOT_GIVEN,
         collection_behavior: Union[Optional[PendingInvoiceItemInvoiceResultCollectionBehavior], NotGiven] = NOT_GIVEN,
         days_until_due: Union[Optional[int], NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -314,6 +314,7 @@ class Subscriptions:
 
         Args:
             account_id: Account to attach the subscription to.
+            billing_cycle_anchor: ISO-8601 instant renewals are aligned to: in the future, at most one billing interval from now, not with a trial. The first, shorter period is billed pro rata.
         """
         request = _subscriptions_create(
             customer_id,
@@ -476,7 +477,7 @@ class SubscriptionsWithRawResponse:
         wallet_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         trial_period_days: Union[Optional[int], NotGiven] = NOT_GIVEN,
-        billing_cycle_anchor: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        billing_cycle_anchor: Union[Optional[str], NotGiven] = NOT_GIVEN,
         collection_behavior: Union[Optional[PendingInvoiceItemInvoiceResultCollectionBehavior], NotGiven] = NOT_GIVEN,
         days_until_due: Union[Optional[int], NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -487,6 +488,7 @@ class SubscriptionsWithRawResponse:
 
         Args:
             account_id: Account to attach the subscription to.
+            billing_cycle_anchor: ISO-8601 instant renewals are aligned to: in the future, at most one billing interval from now, not with a trial. The first, shorter period is billed pro rata.
         """
         request = _subscriptions_create(
             customer_id,
@@ -661,7 +663,7 @@ class AsyncSubscriptions:
         wallet_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         trial_period_days: Union[Optional[int], NotGiven] = NOT_GIVEN,
-        billing_cycle_anchor: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        billing_cycle_anchor: Union[Optional[str], NotGiven] = NOT_GIVEN,
         collection_behavior: Union[Optional[PendingInvoiceItemInvoiceResultCollectionBehavior], NotGiven] = NOT_GIVEN,
         days_until_due: Union[Optional[int], NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -672,6 +674,7 @@ class AsyncSubscriptions:
 
         Args:
             account_id: Account to attach the subscription to.
+            billing_cycle_anchor: ISO-8601 instant renewals are aligned to: in the future, at most one billing interval from now, not with a trial. The first, shorter period is billed pro rata.
         """
         request = _subscriptions_create(
             customer_id,
@@ -834,7 +837,7 @@ class AsyncSubscriptionsWithRawResponse:
         wallet_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         trial_period_days: Union[Optional[int], NotGiven] = NOT_GIVEN,
-        billing_cycle_anchor: Union[Optional[Any], NotGiven] = NOT_GIVEN,
+        billing_cycle_anchor: Union[Optional[str], NotGiven] = NOT_GIVEN,
         collection_behavior: Union[Optional[PendingInvoiceItemInvoiceResultCollectionBehavior], NotGiven] = NOT_GIVEN,
         days_until_due: Union[Optional[int], NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -845,6 +848,7 @@ class AsyncSubscriptionsWithRawResponse:
 
         Args:
             account_id: Account to attach the subscription to.
+            billing_cycle_anchor: ISO-8601 instant renewals are aligned to: in the future, at most one billing interval from now, not with a trial. The first, shorter period is billed pro rata.
         """
         request = _subscriptions_create(
             customer_id,

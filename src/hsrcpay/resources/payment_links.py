@@ -200,10 +200,10 @@ class PaymentLinks:
         currency: Currency,
         amount_mode: CheckoutSessionAmountMode,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        fixed_amount: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_min: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_max: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_preset: Union[Any, NotGiven] = NOT_GIVEN,
+        fixed_amount: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_min: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_max: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_preset: Union[str, NotGiven] = NOT_GIVEN,
         collect_address: Union[CheckoutSessionCollectAddress, NotGiven] = NOT_GIVEN,
         collect_phone: Union[bool, NotGiven] = NOT_GIVEN,
         after_completion_type: Union[CheckoutSessionAfterCompletionType, NotGiven] = NOT_GIVEN,
@@ -216,6 +216,13 @@ class PaymentLinks:
         """Creates a shareable payment link for `account_id`. May return **200** or **201**.
 
         `POST /v1/payment-links`
+
+        Args:
+            fixed_amount: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_min: Minor units as a string of digits, e.g. "1000".
+            customer_input_max: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_preset: Minor units as a string of digits, greater than 0, e.g. "1000".
+            expires_at: ISO-8601 instant in UTC (`Z`), in the future.
         """
         request = _payment_links_create(
             name,
@@ -267,10 +274,10 @@ class PaymentLinks:
         status: Union[UpdatePaymentLinkParamsStatus, NotGiven] = NOT_GIVEN,
         currency: Union[Currency, NotGiven] = NOT_GIVEN,
         amount_mode: Union[CheckoutSessionAmountMode, NotGiven] = NOT_GIVEN,
-        fixed_amount: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_min: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_max: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_preset: Union[Any, NotGiven] = NOT_GIVEN,
+        fixed_amount: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_min: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        customer_input_max: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        customer_input_preset: Union[str, NotGiven] = NOT_GIVEN,
         collect_address: Union[CheckoutSessionCollectAddress, NotGiven] = NOT_GIVEN,
         after_completion_type: Union[CheckoutSessionAfterCompletionType, NotGiven] = NOT_GIVEN,
         after_completion_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
@@ -280,9 +287,16 @@ class PaymentLinks:
         collect_phone: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> PaymentLink:
-        """Patch payment link fields. All fields are optional.
+        """Patch payment link fields. A field left out keeps its value. `null` in `customer_input_min` or `customer_input_max` removes that limit; a `CUSTOMER_INPUT` link keeps at least one of them.
 
         `PATCH /v1/payment-links/{id}`
+
+        Args:
+            fixed_amount: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_min: Minor units as a string of digits, e.g. "1000".
+            customer_input_max: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_preset: Minor units as a string of digits, greater than 0, e.g. "1000".
+            expires_at: ISO-8601 instant in UTC (`Z`), in the future.
         """
         request = _payment_links_update(
             payment_link_id,
@@ -324,7 +338,7 @@ class PaymentLinks:
         `POST /v1/payment-links/{id}/open`
 
         Args:
-            checkout_base_url: Hosted checkout app origin (e.g. http://localhost:3065). Optional when backend CHECKOUT_SESSION_URL is set.
+            checkout_base_url: Origin of the hosted checkout app to build the checkout link with. Leave out to use the default checkout.
         """
         request = _payment_links_open(payment_link_id, checkout_base_url)
         return cast("PaymentLinkOpenResult", self._http.call(request, request_options))
@@ -354,10 +368,10 @@ class PaymentLinksWithRawResponse:
         currency: Currency,
         amount_mode: CheckoutSessionAmountMode,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        fixed_amount: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_min: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_max: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_preset: Union[Any, NotGiven] = NOT_GIVEN,
+        fixed_amount: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_min: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_max: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_preset: Union[str, NotGiven] = NOT_GIVEN,
         collect_address: Union[CheckoutSessionCollectAddress, NotGiven] = NOT_GIVEN,
         collect_phone: Union[bool, NotGiven] = NOT_GIVEN,
         after_completion_type: Union[CheckoutSessionAfterCompletionType, NotGiven] = NOT_GIVEN,
@@ -370,6 +384,13 @@ class PaymentLinksWithRawResponse:
         """Creates a shareable payment link for `account_id`. May return **200** or **201**.
 
         `POST /v1/payment-links`
+
+        Args:
+            fixed_amount: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_min: Minor units as a string of digits, e.g. "1000".
+            customer_input_max: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_preset: Minor units as a string of digits, greater than 0, e.g. "1000".
+            expires_at: ISO-8601 instant in UTC (`Z`), in the future.
         """
         request = _payment_links_create(
             name,
@@ -426,10 +447,10 @@ class PaymentLinksWithRawResponse:
         status: Union[UpdatePaymentLinkParamsStatus, NotGiven] = NOT_GIVEN,
         currency: Union[Currency, NotGiven] = NOT_GIVEN,
         amount_mode: Union[CheckoutSessionAmountMode, NotGiven] = NOT_GIVEN,
-        fixed_amount: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_min: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_max: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_preset: Union[Any, NotGiven] = NOT_GIVEN,
+        fixed_amount: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_min: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        customer_input_max: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        customer_input_preset: Union[str, NotGiven] = NOT_GIVEN,
         collect_address: Union[CheckoutSessionCollectAddress, NotGiven] = NOT_GIVEN,
         after_completion_type: Union[CheckoutSessionAfterCompletionType, NotGiven] = NOT_GIVEN,
         after_completion_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
@@ -439,9 +460,16 @@ class PaymentLinksWithRawResponse:
         collect_phone: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[PaymentLink]:
-        """Patch payment link fields. All fields are optional.
+        """Patch payment link fields. A field left out keeps its value. `null` in `customer_input_min` or `customer_input_max` removes that limit; a `CUSTOMER_INPUT` link keeps at least one of them.
 
         `PATCH /v1/payment-links/{id}`
+
+        Args:
+            fixed_amount: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_min: Minor units as a string of digits, e.g. "1000".
+            customer_input_max: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_preset: Minor units as a string of digits, greater than 0, e.g. "1000".
+            expires_at: ISO-8601 instant in UTC (`Z`), in the future.
         """
         request = _payment_links_update(
             payment_link_id,
@@ -488,7 +516,7 @@ class PaymentLinksWithRawResponse:
         `POST /v1/payment-links/{id}/open`
 
         Args:
-            checkout_base_url: Hosted checkout app origin (e.g. http://localhost:3065). Optional when backend CHECKOUT_SESSION_URL is set.
+            checkout_base_url: Origin of the hosted checkout app to build the checkout link with. Leave out to use the default checkout.
         """
         request = _payment_links_open(payment_link_id, checkout_base_url)
         return cast("APIResponse[PaymentLinkOpenResult]", self._http.call_raw(request, request_options))
@@ -525,10 +553,10 @@ class AsyncPaymentLinks:
         currency: Currency,
         amount_mode: CheckoutSessionAmountMode,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        fixed_amount: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_min: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_max: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_preset: Union[Any, NotGiven] = NOT_GIVEN,
+        fixed_amount: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_min: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_max: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_preset: Union[str, NotGiven] = NOT_GIVEN,
         collect_address: Union[CheckoutSessionCollectAddress, NotGiven] = NOT_GIVEN,
         collect_phone: Union[bool, NotGiven] = NOT_GIVEN,
         after_completion_type: Union[CheckoutSessionAfterCompletionType, NotGiven] = NOT_GIVEN,
@@ -541,6 +569,13 @@ class AsyncPaymentLinks:
         """Creates a shareable payment link for `account_id`. May return **200** or **201**.
 
         `POST /v1/payment-links`
+
+        Args:
+            fixed_amount: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_min: Minor units as a string of digits, e.g. "1000".
+            customer_input_max: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_preset: Minor units as a string of digits, greater than 0, e.g. "1000".
+            expires_at: ISO-8601 instant in UTC (`Z`), in the future.
         """
         request = _payment_links_create(
             name,
@@ -592,10 +627,10 @@ class AsyncPaymentLinks:
         status: Union[UpdatePaymentLinkParamsStatus, NotGiven] = NOT_GIVEN,
         currency: Union[Currency, NotGiven] = NOT_GIVEN,
         amount_mode: Union[CheckoutSessionAmountMode, NotGiven] = NOT_GIVEN,
-        fixed_amount: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_min: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_max: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_preset: Union[Any, NotGiven] = NOT_GIVEN,
+        fixed_amount: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_min: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        customer_input_max: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        customer_input_preset: Union[str, NotGiven] = NOT_GIVEN,
         collect_address: Union[CheckoutSessionCollectAddress, NotGiven] = NOT_GIVEN,
         after_completion_type: Union[CheckoutSessionAfterCompletionType, NotGiven] = NOT_GIVEN,
         after_completion_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
@@ -605,9 +640,16 @@ class AsyncPaymentLinks:
         collect_phone: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> PaymentLink:
-        """Patch payment link fields. All fields are optional.
+        """Patch payment link fields. A field left out keeps its value. `null` in `customer_input_min` or `customer_input_max` removes that limit; a `CUSTOMER_INPUT` link keeps at least one of them.
 
         `PATCH /v1/payment-links/{id}`
+
+        Args:
+            fixed_amount: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_min: Minor units as a string of digits, e.g. "1000".
+            customer_input_max: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_preset: Minor units as a string of digits, greater than 0, e.g. "1000".
+            expires_at: ISO-8601 instant in UTC (`Z`), in the future.
         """
         request = _payment_links_update(
             payment_link_id,
@@ -649,7 +691,7 @@ class AsyncPaymentLinks:
         `POST /v1/payment-links/{id}/open`
 
         Args:
-            checkout_base_url: Hosted checkout app origin (e.g. http://localhost:3065). Optional when backend CHECKOUT_SESSION_URL is set.
+            checkout_base_url: Origin of the hosted checkout app to build the checkout link with. Leave out to use the default checkout.
         """
         request = _payment_links_open(payment_link_id, checkout_base_url)
         return cast("PaymentLinkOpenResult", await self._http.call(request, request_options))
@@ -684,10 +726,10 @@ class AsyncPaymentLinksWithRawResponse:
         currency: Currency,
         amount_mode: CheckoutSessionAmountMode,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        fixed_amount: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_min: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_max: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_preset: Union[Any, NotGiven] = NOT_GIVEN,
+        fixed_amount: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_min: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_max: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_preset: Union[str, NotGiven] = NOT_GIVEN,
         collect_address: Union[CheckoutSessionCollectAddress, NotGiven] = NOT_GIVEN,
         collect_phone: Union[bool, NotGiven] = NOT_GIVEN,
         after_completion_type: Union[CheckoutSessionAfterCompletionType, NotGiven] = NOT_GIVEN,
@@ -700,6 +742,13 @@ class AsyncPaymentLinksWithRawResponse:
         """Creates a shareable payment link for `account_id`. May return **200** or **201**.
 
         `POST /v1/payment-links`
+
+        Args:
+            fixed_amount: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_min: Minor units as a string of digits, e.g. "1000".
+            customer_input_max: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_preset: Minor units as a string of digits, greater than 0, e.g. "1000".
+            expires_at: ISO-8601 instant in UTC (`Z`), in the future.
         """
         request = _payment_links_create(
             name,
@@ -756,10 +805,10 @@ class AsyncPaymentLinksWithRawResponse:
         status: Union[UpdatePaymentLinkParamsStatus, NotGiven] = NOT_GIVEN,
         currency: Union[Currency, NotGiven] = NOT_GIVEN,
         amount_mode: Union[CheckoutSessionAmountMode, NotGiven] = NOT_GIVEN,
-        fixed_amount: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_min: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_max: Union[Any, NotGiven] = NOT_GIVEN,
-        customer_input_preset: Union[Any, NotGiven] = NOT_GIVEN,
+        fixed_amount: Union[str, NotGiven] = NOT_GIVEN,
+        customer_input_min: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        customer_input_max: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        customer_input_preset: Union[str, NotGiven] = NOT_GIVEN,
         collect_address: Union[CheckoutSessionCollectAddress, NotGiven] = NOT_GIVEN,
         after_completion_type: Union[CheckoutSessionAfterCompletionType, NotGiven] = NOT_GIVEN,
         after_completion_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
@@ -769,9 +818,16 @@ class AsyncPaymentLinksWithRawResponse:
         collect_phone: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[PaymentLink]:
-        """Patch payment link fields. All fields are optional.
+        """Patch payment link fields. A field left out keeps its value. `null` in `customer_input_min` or `customer_input_max` removes that limit; a `CUSTOMER_INPUT` link keeps at least one of them.
 
         `PATCH /v1/payment-links/{id}`
+
+        Args:
+            fixed_amount: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_min: Minor units as a string of digits, e.g. "1000".
+            customer_input_max: Minor units as a string of digits, greater than 0, e.g. "1000".
+            customer_input_preset: Minor units as a string of digits, greater than 0, e.g. "1000".
+            expires_at: ISO-8601 instant in UTC (`Z`), in the future.
         """
         request = _payment_links_update(
             payment_link_id,
@@ -818,7 +874,7 @@ class AsyncPaymentLinksWithRawResponse:
         `POST /v1/payment-links/{id}/open`
 
         Args:
-            checkout_base_url: Hosted checkout app origin (e.g. http://localhost:3065). Optional when backend CHECKOUT_SESSION_URL is set.
+            checkout_base_url: Origin of the hosted checkout app to build the checkout link with. Leave out to use the default checkout.
         """
         request = _payment_links_open(payment_link_id, checkout_base_url)
         return cast("APIResponse[PaymentLinkOpenResult]", await self._http.call_raw(request, request_options))

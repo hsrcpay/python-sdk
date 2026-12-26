@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, List, Optional
+from typing import TYPE_CHECKING, List, Optional
 
 from typing_extensions import Literal, Required, TypeAlias, TypedDict
 
@@ -122,15 +122,25 @@ class CreatePaymentLinkParams(TypedDict, total=False):
     name: Required[str]
     currency: Required[Currency]
     amount_mode: Required[CheckoutSessionAmountMode]
-    fixed_amount: Any
-    customer_input_min: Any
-    customer_input_max: Any
-    customer_input_preset: Any
+
+    #: Minor units as a string of digits, greater than 0, e.g. "1000".
+    fixed_amount: str
+
+    #: Minor units as a string of digits, e.g. "1000".
+    customer_input_min: str
+
+    #: Minor units as a string of digits, greater than 0, e.g. "1000".
+    customer_input_max: str
+
+    #: Minor units as a string of digits, greater than 0, e.g. "1000".
+    customer_input_preset: str
     collect_address: CheckoutSessionCollectAddress
     collect_phone: bool
     after_completion_type: CheckoutSessionAfterCompletionType
     after_completion_url: str
     after_completion_message: str
+
+    #: ISO-8601 instant in UTC (`Z`), in the future.
     expires_at: Optional[str]
     metadata: Metadata
 
@@ -142,14 +152,24 @@ class UpdatePaymentLinkParams(TypedDict, total=False):
     status: UpdatePaymentLinkParamsStatus
     currency: Currency
     amount_mode: CheckoutSessionAmountMode
-    fixed_amount: Any
-    customer_input_min: Any
-    customer_input_max: Any
-    customer_input_preset: Any
+
+    #: Minor units as a string of digits, greater than 0, e.g. "1000".
+    fixed_amount: str
+
+    #: Minor units as a string of digits, e.g. "1000".
+    customer_input_min: Optional[str]
+
+    #: Minor units as a string of digits, greater than 0, e.g. "1000".
+    customer_input_max: Optional[str]
+
+    #: Minor units as a string of digits, greater than 0, e.g. "1000".
+    customer_input_preset: str
     collect_address: CheckoutSessionCollectAddress
     after_completion_type: CheckoutSessionAfterCompletionType
     after_completion_url: Optional[str]
     after_completion_message: Optional[str]
+
+    #: ISO-8601 instant in UTC (`Z`), in the future.
     expires_at: Optional[str]
     metadata: Metadata
     collect_phone: bool
@@ -159,7 +179,7 @@ class OpenPaymentLinkParams(TypedDict, total=False):
     """`OpenPaymentLinkParams`."""
 
 
-    #: Hosted checkout app origin (e.g. http://localhost:3065). Optional when backend CHECKOUT_SESSION_URL is set.
+    #: Origin of the hosted checkout app to build the checkout link with. Leave out to use the default checkout.
     checkout_base_url: str
 
 

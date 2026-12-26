@@ -645,7 +645,7 @@ class UpdateCheckoutAmountParams(TypedDict, total=False):
 
 
     #: Required when amount_mode is CUSTOMER_INPUT. Must be within min/max bounds.
-    amount: Required[Any]
+    amount: Required[int]
 
 
 class PrepareCheckoutParamsPayer(TypedDict, total=False):

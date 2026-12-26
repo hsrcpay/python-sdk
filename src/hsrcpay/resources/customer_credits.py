@@ -160,7 +160,7 @@ class CustomerCredits:
         customer_id: str,
         *,
         currency: Currency,
-        amount: Any,
+        amount: int,
         reason: CustomerCreditTransactionReason,
         subscription_change_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
@@ -169,6 +169,9 @@ class CustomerCredits:
         """Issues customer credit for manual or proration flows.
 
         `POST /v1/customers/{id}/credits/issue`
+
+        Args:
+            amount: Minor units.
         """
         request = _customers_credits_issue(customer_id, currency, amount, reason, subscription_change_id, metadata)
         return cast("CustomerCreditTransaction", self._http.call(request, request_options))
@@ -178,12 +181,15 @@ class CustomerCredits:
         customer_id: str,
         *,
         invoice_id: str,
-        max_amount: Union[Any, NotGiven] = NOT_GIVEN,
+        max_amount: Union[int, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> CustomerCreditTransaction:
         """Applies available customer credit to a draft invoice.
 
         `POST /v1/customers/{id}/credits/apply`
+
+        Args:
+            max_amount: Minor units.
         """
         request = _customers_credits_apply(customer_id, invoice_id, max_amount)
         return cast("CustomerCreditTransaction", self._http.call(request, request_options))
@@ -193,7 +199,7 @@ class CustomerCredits:
         customer_id: str,
         *,
         currency: Currency,
-        amount: Any,
+        amount: int,
         reason: Union[CustomerCreditTransactionReason, NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -201,6 +207,9 @@ class CustomerCredits:
         """Manually adjusts a customer credit balance up or down.
 
         `POST /v1/customers/{id}/credits/adjust`
+
+        Args:
+            amount: Minor units; negative takes credit away.
         """
         request = _customers_credits_adjust(customer_id, currency, amount, reason, metadata)
         return cast("CustomerCreditTransaction", self._http.call(request, request_options))
@@ -251,7 +260,7 @@ class CustomerCreditsWithRawResponse:
         customer_id: str,
         *,
         currency: Currency,
-        amount: Any,
+        amount: int,
         reason: CustomerCreditTransactionReason,
         subscription_change_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
@@ -260,6 +269,9 @@ class CustomerCreditsWithRawResponse:
         """Issues customer credit for manual or proration flows.
 
         `POST /v1/customers/{id}/credits/issue`
+
+        Args:
+            amount: Minor units.
         """
         request = _customers_credits_issue(customer_id, currency, amount, reason, subscription_change_id, metadata)
         return cast("APIResponse[CustomerCreditTransaction]", self._http.call_raw(request, request_options))
@@ -269,12 +281,15 @@ class CustomerCreditsWithRawResponse:
         customer_id: str,
         *,
         invoice_id: str,
-        max_amount: Union[Any, NotGiven] = NOT_GIVEN,
+        max_amount: Union[int, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[CustomerCreditTransaction]:
         """Applies available customer credit to a draft invoice.
 
         `POST /v1/customers/{id}/credits/apply`
+
+        Args:
+            max_amount: Minor units.
         """
         request = _customers_credits_apply(customer_id, invoice_id, max_amount)
         return cast("APIResponse[CustomerCreditTransaction]", self._http.call_raw(request, request_options))
@@ -284,7 +299,7 @@ class CustomerCreditsWithRawResponse:
         customer_id: str,
         *,
         currency: Currency,
-        amount: Any,
+        amount: int,
         reason: Union[CustomerCreditTransactionReason, NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -292,6 +307,9 @@ class CustomerCreditsWithRawResponse:
         """Manually adjusts a customer credit balance up or down.
 
         `POST /v1/customers/{id}/credits/adjust`
+
+        Args:
+            amount: Minor units; negative takes credit away.
         """
         request = _customers_credits_adjust(customer_id, currency, amount, reason, metadata)
         return cast("APIResponse[CustomerCreditTransaction]", self._http.call_raw(request, request_options))
@@ -344,7 +362,7 @@ class AsyncCustomerCredits:
         customer_id: str,
         *,
         currency: Currency,
-        amount: Any,
+        amount: int,
         reason: CustomerCreditTransactionReason,
         subscription_change_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
@@ -353,6 +371,9 @@ class AsyncCustomerCredits:
         """Issues customer credit for manual or proration flows.
 
         `POST /v1/customers/{id}/credits/issue`
+
+        Args:
+            amount: Minor units.
         """
         request = _customers_credits_issue(customer_id, currency, amount, reason, subscription_change_id, metadata)
         return cast("CustomerCreditTransaction", await self._http.call(request, request_options))
@@ -362,12 +383,15 @@ class AsyncCustomerCredits:
         customer_id: str,
         *,
         invoice_id: str,
-        max_amount: Union[Any, NotGiven] = NOT_GIVEN,
+        max_amount: Union[int, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> CustomerCreditTransaction:
         """Applies available customer credit to a draft invoice.
 
         `POST /v1/customers/{id}/credits/apply`
+
+        Args:
+            max_amount: Minor units.
         """
         request = _customers_credits_apply(customer_id, invoice_id, max_amount)
         return cast("CustomerCreditTransaction", await self._http.call(request, request_options))
@@ -377,7 +401,7 @@ class AsyncCustomerCredits:
         customer_id: str,
         *,
         currency: Currency,
-        amount: Any,
+        amount: int,
         reason: Union[CustomerCreditTransactionReason, NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -385,6 +409,9 @@ class AsyncCustomerCredits:
         """Manually adjusts a customer credit balance up or down.
 
         `POST /v1/customers/{id}/credits/adjust`
+
+        Args:
+            amount: Minor units; negative takes credit away.
         """
         request = _customers_credits_adjust(customer_id, currency, amount, reason, metadata)
         return cast("CustomerCreditTransaction", await self._http.call(request, request_options))
@@ -435,7 +462,7 @@ class AsyncCustomerCreditsWithRawResponse:
         customer_id: str,
         *,
         currency: Currency,
-        amount: Any,
+        amount: int,
         reason: CustomerCreditTransactionReason,
         subscription_change_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
@@ -444,6 +471,9 @@ class AsyncCustomerCreditsWithRawResponse:
         """Issues customer credit for manual or proration flows.
 
         `POST /v1/customers/{id}/credits/issue`
+
+        Args:
+            amount: Minor units.
         """
         request = _customers_credits_issue(customer_id, currency, amount, reason, subscription_change_id, metadata)
         return cast("APIResponse[CustomerCreditTransaction]", await self._http.call_raw(request, request_options))
@@ -453,12 +483,15 @@ class AsyncCustomerCreditsWithRawResponse:
         customer_id: str,
         *,
         invoice_id: str,
-        max_amount: Union[Any, NotGiven] = NOT_GIVEN,
+        max_amount: Union[int, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[CustomerCreditTransaction]:
         """Applies available customer credit to a draft invoice.
 
         `POST /v1/customers/{id}/credits/apply`
+
+        Args:
+            max_amount: Minor units.
         """
         request = _customers_credits_apply(customer_id, invoice_id, max_amount)
         return cast("APIResponse[CustomerCreditTransaction]", await self._http.call_raw(request, request_options))
@@ -468,7 +501,7 @@ class AsyncCustomerCreditsWithRawResponse:
         customer_id: str,
         *,
         currency: Currency,
-        amount: Any,
+        amount: int,
         reason: Union[CustomerCreditTransactionReason, NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -476,6 +509,9 @@ class AsyncCustomerCreditsWithRawResponse:
         """Manually adjusts a customer credit balance up or down.
 
         `POST /v1/customers/{id}/credits/adjust`
+
+        Args:
+            amount: Minor units; negative takes credit away.
         """
         request = _customers_credits_adjust(customer_id, currency, amount, reason, metadata)
         return cast("APIResponse[CustomerCreditTransaction]", await self._http.call_raw(request, request_options))

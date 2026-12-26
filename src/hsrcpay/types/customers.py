@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 from typing_extensions import Literal, Required, TypeAlias, TypedDict
 
 if TYPE_CHECKING:
+    from .payment_providers import BooleanText
     from .payments import ListPaymentsParamsCustomerOp, ListPaymentsParamsOrderDirection
     from .shared import Currency, Metadata
 
@@ -67,7 +68,7 @@ class RetrieveCustomerParams(TypedDict, total=False):
 
 
     #: `true` adds `stats` to the customer.
-    include_stats: str
+    include_stats: bool
 
 
 class Customer(TypedDict, total=False):
@@ -171,13 +172,13 @@ class ListCustomersParams(TypedDict, total=False):
     country: str
 
     #: `true` only guest customers, `false` only registered ones.
-    guest: str
+    guest: BooleanText
 
     #: `true` only customers with a live subscription (`ACTIVE`, `TRIALING`, `PAST_DUE`), `false` only those without.
-    has_active_subscription: str
+    has_active_subscription: BooleanText
 
     #: `true` adds `stats` to every customer.
-    include_stats: str
+    include_stats: bool
 
     #: ISO-8601 instant, included.
     created_from: str
@@ -226,14 +227,10 @@ class CreateCustomerParams(TypedDict, total=False):
 class UpdateCustomerParams(TypedDict, total=False):
     """`UpdateCustomerParams`."""
 
-    name: str
+    name: Optional[str]
     email: str
-    phone: str
-    address: str
-    city: str
-    state: str
-    zip: str
-    country: str
+    phone: Optional[str]
+    country: Optional[str]
     metadata: Metadata
 
 
@@ -311,8 +308,12 @@ class AddPendingInvoiceItemParams(TypedDict, total=False):
     key: Required[str]
     group_key: Required[str]
     description: Required[str]
-    amount: Required[Any]
+
+    #: Minor units.
+    amount: Required[int]
     currency: Required[Currency]
+
+    #: ISO-8601 instant.
     occurred_at: str
     source_type: Optional[str]
     source_id: Optional[str]

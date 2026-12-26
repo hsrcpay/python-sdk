@@ -206,7 +206,9 @@ class CreateSubscriptionParams(TypedDict, total=False):
     items: Required[List[CreateSubscriptionParamsItem]]
     metadata: Metadata
     trial_period_days: Optional[int]
-    billing_cycle_anchor: Optional[Any]
+
+    #: ISO-8601 instant renewals are aligned to: in the future, at most one billing interval from now, not with a trial. The first, shorter period is billed pro rata.
+    billing_cycle_anchor: Optional[str]
     collection_behavior: Optional[PendingInvoiceItemInvoiceResultCollectionBehavior]
     days_until_due: Optional[int]
 

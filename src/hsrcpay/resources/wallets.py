@@ -461,7 +461,7 @@ class Wallets:
         customer_id: Union[str, NotGiven] = NOT_GIVEN,
         currency: Union[Currency, NotGiven] = NOT_GIVEN,
         status: Union[WalletStatus, NotGiven] = NOT_GIVEN,
-        include_archived: Union[str, NotGiven] = NOT_GIVEN,
+        include_archived: Union[bool, NotGiven] = NOT_GIVEN,
         page: Union[float, NotGiven] = NOT_GIVEN,
         limit: Union[float, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -617,6 +617,10 @@ class Wallets:
         """Opening balance, closing balance and what moved between them. `from` is part of the period, `to` is not; without them the period is the wallet's whole life.
 
         `GET /v1/wallets/{id}/statement`
+
+        Args:
+            from_: ISO-8601 instant.
+            to: ISO-8601 instant.
         """
         request = _wallets_statement(wallet_id, from_, to)
         return cast("WalletStatement", self._http.call(request, request_options))
@@ -667,7 +671,7 @@ class WalletsWithRawResponse:
         customer_id: Union[str, NotGiven] = NOT_GIVEN,
         currency: Union[Currency, NotGiven] = NOT_GIVEN,
         status: Union[WalletStatus, NotGiven] = NOT_GIVEN,
-        include_archived: Union[str, NotGiven] = NOT_GIVEN,
+        include_archived: Union[bool, NotGiven] = NOT_GIVEN,
         page: Union[float, NotGiven] = NOT_GIVEN,
         limit: Union[float, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -823,6 +827,10 @@ class WalletsWithRawResponse:
         """Opening balance, closing balance and what moved between them. `from` is part of the period, `to` is not; without them the period is the wallet's whole life.
 
         `GET /v1/wallets/{id}/statement`
+
+        Args:
+            from_: ISO-8601 instant.
+            to: ISO-8601 instant.
         """
         request = _wallets_statement(wallet_id, from_, to)
         return cast("APIResponse[WalletStatement]", self._http.call_raw(request, request_options))
@@ -875,7 +883,7 @@ class AsyncWallets:
         customer_id: Union[str, NotGiven] = NOT_GIVEN,
         currency: Union[Currency, NotGiven] = NOT_GIVEN,
         status: Union[WalletStatus, NotGiven] = NOT_GIVEN,
-        include_archived: Union[str, NotGiven] = NOT_GIVEN,
+        include_archived: Union[bool, NotGiven] = NOT_GIVEN,
         page: Union[float, NotGiven] = NOT_GIVEN,
         limit: Union[float, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -1031,6 +1039,10 @@ class AsyncWallets:
         """Opening balance, closing balance and what moved between them. `from` is part of the period, `to` is not; without them the period is the wallet's whole life.
 
         `GET /v1/wallets/{id}/statement`
+
+        Args:
+            from_: ISO-8601 instant.
+            to: ISO-8601 instant.
         """
         request = _wallets_statement(wallet_id, from_, to)
         return cast("WalletStatement", await self._http.call(request, request_options))
@@ -1086,7 +1098,7 @@ class AsyncWalletsWithRawResponse:
         customer_id: Union[str, NotGiven] = NOT_GIVEN,
         currency: Union[Currency, NotGiven] = NOT_GIVEN,
         status: Union[WalletStatus, NotGiven] = NOT_GIVEN,
-        include_archived: Union[str, NotGiven] = NOT_GIVEN,
+        include_archived: Union[bool, NotGiven] = NOT_GIVEN,
         page: Union[float, NotGiven] = NOT_GIVEN,
         limit: Union[float, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -1247,6 +1259,10 @@ class AsyncWalletsWithRawResponse:
         """Opening balance, closing balance and what moved between them. `from` is part of the period, `to` is not; without them the period is the wallet's whole life.
 
         `GET /v1/wallets/{id}/statement`
+
+        Args:
+            from_: ISO-8601 instant.
+            to: ISO-8601 instant.
         """
         request = _wallets_statement(wallet_id, from_, to)
         return cast("APIResponse[WalletStatement]", await self._http.call_raw(request, request_options))
@@ -1276,6 +1292,10 @@ class WalletTransactions:
         """The wallet's ledger, newest row first, optionally only the rows created from `from` up to `to`.
 
         `GET /v1/wallets/{id}/transactions`
+
+        Args:
+            from_: ISO-8601 instant.
+            to: ISO-8601 instant.
         """
         request = _wallets_transactions_list(wallet_id, from_, to, page, limit)
         return cast("SyncPage[WalletTransaction]", self._http.call(request, request_options))
@@ -1331,6 +1351,10 @@ class WalletTransactionsWithRawResponse:
         """The wallet's ledger, newest row first, optionally only the rows created from `from` up to `to`.
 
         `GET /v1/wallets/{id}/transactions`
+
+        Args:
+            from_: ISO-8601 instant.
+            to: ISO-8601 instant.
         """
         request = _wallets_transactions_list(wallet_id, from_, to, page, limit)
         return cast("APIResponse[SyncPage[WalletTransaction]]", self._http.call_raw(request, request_options))
@@ -1388,6 +1412,10 @@ class AsyncWalletTransactions:
         """The wallet's ledger, newest row first, optionally only the rows created from `from` up to `to`.
 
         `GET /v1/wallets/{id}/transactions`
+
+        Args:
+            from_: ISO-8601 instant.
+            to: ISO-8601 instant.
         """
         request = _wallets_transactions_list(wallet_id, from_, to, page, limit)
         return cast("AsyncPage[WalletTransaction]", await self._http.call(request, request_options))
@@ -1443,6 +1471,10 @@ class AsyncWalletTransactionsWithRawResponse:
         """The wallet's ledger, newest row first, optionally only the rows created from `from` up to `to`.
 
         `GET /v1/wallets/{id}/transactions`
+
+        Args:
+            from_: ISO-8601 instant.
+            to: ISO-8601 instant.
         """
         request = _wallets_transactions_list(wallet_id, from_, to, page, limit)
         return cast("APIResponse[AsyncPage[WalletTransaction]]", await self._http.call_raw(request, request_options))

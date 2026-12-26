@@ -25,7 +25,11 @@ if TYPE_CHECKING:
         AccountActivityPage,
         AccountAuditLog,
         AccountCountry,
+        AccountRequirement,
+        AccountRequirementListResult,
+        AccountRequirementRetrieveResult,
         AccountSettings,
+        AccountUpdateResult,
         Branding,
         CheckoutConfiguration,
         CheckoutConfigurationPatchParamsBrand,
@@ -51,6 +55,8 @@ __all__ = [
     "AccountActivityWithRawResponse",
     "AccountBranding",
     "AccountBrandingWithRawResponse",
+    "AccountRequirements",
+    "AccountRequirementsWithRawResponse",
     "AccountResource",
     "AccountResourceWithRawResponse",
     "AccountSettingsResource",
@@ -59,6 +65,8 @@ __all__ = [
     "AsyncAccountActivityWithRawResponse",
     "AsyncAccountBranding",
     "AsyncAccountBrandingWithRawResponse",
+    "AsyncAccountRequirements",
+    "AsyncAccountRequirementsWithRawResponse",
     "AsyncAccountResource",
     "AsyncAccountResourceWithRawResponse",
     "AsyncAccountSettingsResource",
@@ -256,6 +264,34 @@ def _account_checkout_configuration_reset(account_id: Any) -> Request:
     )
 
 
+def _account_requirements_list(account_id: str) -> Request:
+    return prepare(
+        "GET",
+        f"/v1/accounts/{path_param(account_id, 'account_id')}/requirements",
+        {},
+        kind="data",
+    )
+
+
+def _account_requirements_retrieve(account_id: str, requirement_id: str) -> Request:
+    return prepare(
+        "GET",
+        f"/v1/accounts/{path_param(account_id, 'account_id')}/requirements/{path_param(requirement_id, 'requirement_id')}",
+        {},
+        kind="data",
+    )
+
+
+def _account_requirements_submit(account_id: str, requirement_id: str) -> Request:
+    return prepare(
+        "POST",
+        f"/v1/accounts/{path_param(account_id, 'account_id')}/requirements/{path_param(requirement_id, 'requirement_id')}/submit",
+        {},
+        idempotent=True,
+        kind="data",
+    )
+
+
 class AccountResource:
     """The `account` API."""
 
@@ -265,6 +301,7 @@ class AccountResource:
         self.activity = AccountActivity(http)
         self.branding = AccountBranding(http)
         self.checkout_configuration = CheckoutConfigurations(http)
+        self.requirements = AccountRequirements(http)
 
     @property
     def with_raw_response(self) -> AccountResourceWithRawResponse:
@@ -288,13 +325,13 @@ class AccountResource:
         timezone: Union[UpdateAccountParamsTimezone, NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
-    ) -> Account:
+    ) -> AccountUpdateResult:
         """Update account
 
         `PUT /v1/accounts/{id}`
         """
         request = _account_update(account_id, name, country, timezone, metadata)
-        return cast("Account", self._http.call(request, request_options))
+        return cast("AccountUpdateResult", self._http.call(request, request_options))
 
     def delete(self, account_id: str, *, request_options: Optional[RequestOptions] = None) -> None:
         """Delete account
@@ -317,6 +354,7 @@ class AccountResourceWithRawResponse:
         self.activity = AccountActivityWithRawResponse(http)
         self.branding = AccountBrandingWithRawResponse(http)
         self.checkout_configuration = CheckoutConfigurationsWithRawResponse(http)
+        self.requirements = AccountRequirementsWithRawResponse(http)
 
     def retrieve(self, account_id: str, *, request_options: Optional[RequestOptions] = None) -> APIResponse[Account]:
         """Get account
@@ -335,13 +373,13 @@ class AccountResourceWithRawResponse:
         timezone: Union[UpdateAccountParamsTimezone, NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
-    ) -> APIResponse[Account]:
+    ) -> APIResponse[AccountUpdateResult]:
         """Update account
 
         `PUT /v1/accounts/{id}`
         """
         request = _account_update(account_id, name, country, timezone, metadata)
-        return cast("APIResponse[Account]", self._http.call_raw(request, request_options))
+        return cast("APIResponse[AccountUpdateResult]", self._http.call_raw(request, request_options))
 
     def delete(self, account_id: str, *, request_options: Optional[RequestOptions] = None) -> APIResponse[None]:
         """Delete account
@@ -361,6 +399,7 @@ class AsyncAccountResource:
         self.activity = AsyncAccountActivity(http)
         self.branding = AsyncAccountBranding(http)
         self.checkout_configuration = AsyncCheckoutConfigurations(http)
+        self.requirements = AsyncAccountRequirements(http)
 
     @property
     def with_raw_response(self) -> AsyncAccountResourceWithRawResponse:
@@ -384,13 +423,13 @@ class AsyncAccountResource:
         timezone: Union[UpdateAccountParamsTimezone, NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
-    ) -> Account:
+    ) -> AccountUpdateResult:
         """Update account
 
         `PUT /v1/accounts/{id}`
         """
         request = _account_update(account_id, name, country, timezone, metadata)
-        return cast("Account", await self._http.call(request, request_options))
+        return cast("AccountUpdateResult", await self._http.call(request, request_options))
 
     async def delete(self, account_id: str, *, request_options: Optional[RequestOptions] = None) -> None:
         """Delete account
@@ -413,6 +452,7 @@ class AsyncAccountResourceWithRawResponse:
         self.activity = AsyncAccountActivityWithRawResponse(http)
         self.branding = AsyncAccountBrandingWithRawResponse(http)
         self.checkout_configuration = AsyncCheckoutConfigurationsWithRawResponse(http)
+        self.requirements = AsyncAccountRequirementsWithRawResponse(http)
 
     async def retrieve(
         self,
@@ -436,13 +476,13 @@ class AsyncAccountResourceWithRawResponse:
         timezone: Union[UpdateAccountParamsTimezone, NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
-    ) -> APIResponse[Account]:
+    ) -> APIResponse[AccountUpdateResult]:
         """Update account
 
         `PUT /v1/accounts/{id}`
         """
         request = _account_update(account_id, name, country, timezone, metadata)
-        return cast("APIResponse[Account]", await self._http.call_raw(request, request_options))
+        return cast("APIResponse[AccountUpdateResult]", await self._http.call_raw(request, request_options))
 
     async def delete(self, account_id: str, *, request_options: Optional[RequestOptions] = None) -> APIResponse[None]:
         """Delete account
@@ -1345,3 +1385,211 @@ class AsyncCheckoutConfigurationsWithRawResponse:
         """
         request = _account_checkout_configuration_reset(account_id)
         return cast("APIResponse[CheckoutConfiguration]", await self._http.call_raw(request, request_options))
+
+
+class AccountRequirements:
+    """The `account.requirements` API."""
+
+    def __init__(self, http: SyncHttpClient) -> None:
+        self._http = http
+
+    @property
+    def with_raw_response(self) -> AccountRequirementsWithRawResponse:
+        """The same methods, returning the HTTP exchange with the data."""
+        return AccountRequirementsWithRawResponse(self._http)
+
+    def list(
+        self,
+        account_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> List[AccountRequirementListResult]:
+        """What HSRCPay asked of the account, closed requirements included, newest first.
+
+        `GET /v1/accounts/{id}/requirements`
+        """
+        request = _account_requirements_list(account_id)
+        return cast("List[AccountRequirementListResult]", self._http.call(request, request_options))
+
+    def retrieve(
+        self,
+        account_id: str,
+        requirement_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> AccountRequirementRetrieveResult:
+        """One requirement with the names of the documents already uploaded for it.
+
+        `GET /v1/accounts/{id}/requirements/{requirement_id}`
+        """
+        request = _account_requirements_retrieve(account_id, requirement_id)
+        return cast("AccountRequirementRetrieveResult", self._http.call(request, request_options))
+
+    def submit(
+        self,
+        account_id: str,
+        requirement_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> AccountRequirement:
+        """Sends the uploaded documents for review (`pending_review`). Effects do not change: what has a date still starts on it until HSRCPay accepts the requirement.
+
+        `POST /v1/accounts/{id}/requirements/{requirement_id}/submit`
+        """
+        request = _account_requirements_submit(account_id, requirement_id)
+        return cast("AccountRequirement", self._http.call(request, request_options))
+
+
+class AccountRequirementsWithRawResponse:
+    """The `account.requirements` API.
+
+    Every method returns an `APIResponse`: the data together with the status, headers and request id.
+    """
+
+    def __init__(self, http: SyncHttpClient) -> None:
+        self._http = http
+
+    def list(
+        self,
+        account_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> APIResponse[List[AccountRequirementListResult]]:
+        """What HSRCPay asked of the account, closed requirements included, newest first.
+
+        `GET /v1/accounts/{id}/requirements`
+        """
+        request = _account_requirements_list(account_id)
+        return cast("APIResponse[List[AccountRequirementListResult]]", self._http.call_raw(request, request_options))
+
+    def retrieve(
+        self,
+        account_id: str,
+        requirement_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> APIResponse[AccountRequirementRetrieveResult]:
+        """One requirement with the names of the documents already uploaded for it.
+
+        `GET /v1/accounts/{id}/requirements/{requirement_id}`
+        """
+        request = _account_requirements_retrieve(account_id, requirement_id)
+        return cast("APIResponse[AccountRequirementRetrieveResult]", self._http.call_raw(request, request_options))
+
+    def submit(
+        self,
+        account_id: str,
+        requirement_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> APIResponse[AccountRequirement]:
+        """Sends the uploaded documents for review (`pending_review`). Effects do not change: what has a date still starts on it until HSRCPay accepts the requirement.
+
+        `POST /v1/accounts/{id}/requirements/{requirement_id}/submit`
+        """
+        request = _account_requirements_submit(account_id, requirement_id)
+        return cast("APIResponse[AccountRequirement]", self._http.call_raw(request, request_options))
+
+
+class AsyncAccountRequirements:
+    """The `account.requirements` API."""
+
+    def __init__(self, http: AsyncHttpClient) -> None:
+        self._http = http
+
+    @property
+    def with_raw_response(self) -> AsyncAccountRequirementsWithRawResponse:
+        """The same methods, returning the HTTP exchange with the data."""
+        return AsyncAccountRequirementsWithRawResponse(self._http)
+
+    async def list(
+        self,
+        account_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> List[AccountRequirementListResult]:
+        """What HSRCPay asked of the account, closed requirements included, newest first.
+
+        `GET /v1/accounts/{id}/requirements`
+        """
+        request = _account_requirements_list(account_id)
+        return cast("List[AccountRequirementListResult]", await self._http.call(request, request_options))
+
+    async def retrieve(
+        self,
+        account_id: str,
+        requirement_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> AccountRequirementRetrieveResult:
+        """One requirement with the names of the documents already uploaded for it.
+
+        `GET /v1/accounts/{id}/requirements/{requirement_id}`
+        """
+        request = _account_requirements_retrieve(account_id, requirement_id)
+        return cast("AccountRequirementRetrieveResult", await self._http.call(request, request_options))
+
+    async def submit(
+        self,
+        account_id: str,
+        requirement_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> AccountRequirement:
+        """Sends the uploaded documents for review (`pending_review`). Effects do not change: what has a date still starts on it until HSRCPay accepts the requirement.
+
+        `POST /v1/accounts/{id}/requirements/{requirement_id}/submit`
+        """
+        request = _account_requirements_submit(account_id, requirement_id)
+        return cast("AccountRequirement", await self._http.call(request, request_options))
+
+
+class AsyncAccountRequirementsWithRawResponse:
+    """The `account.requirements` API.
+
+    Every method returns an `APIResponse`: the data together with the status, headers and request id.
+    """
+
+    def __init__(self, http: AsyncHttpClient) -> None:
+        self._http = http
+
+    async def list(
+        self,
+        account_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> APIResponse[List[AccountRequirementListResult]]:
+        """What HSRCPay asked of the account, closed requirements included, newest first.
+
+        `GET /v1/accounts/{id}/requirements`
+        """
+        request = _account_requirements_list(account_id)
+        return cast("APIResponse[List[AccountRequirementListResult]]", await self._http.call_raw(request, request_options))
+
+    async def retrieve(
+        self,
+        account_id: str,
+        requirement_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> APIResponse[AccountRequirementRetrieveResult]:
+        """One requirement with the names of the documents already uploaded for it.
+
+        `GET /v1/accounts/{id}/requirements/{requirement_id}`
+        """
+        request = _account_requirements_retrieve(account_id, requirement_id)
+        return cast("APIResponse[AccountRequirementRetrieveResult]", await self._http.call_raw(request, request_options))
+
+    async def submit(
+        self,
+        account_id: str,
+        requirement_id: str,
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> APIResponse[AccountRequirement]:
+        """Sends the uploaded documents for review (`pending_review`). Effects do not change: what has a date still starts on it until HSRCPay accepts the requirement.
+
+        `POST /v1/accounts/{id}/requirements/{requirement_id}/submit`
+        """
+        request = _account_requirements_submit(account_id, requirement_id)
+        return cast("APIResponse[AccountRequirement]", await self._http.call_raw(request, request_options))

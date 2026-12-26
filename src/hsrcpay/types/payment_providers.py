@@ -12,17 +12,17 @@ if TYPE_CHECKING:
     from .payments import CreatePaymentParamsPreferencesMethodKind
 
 __all__ = [
+    "BooleanText",
     "ListPaymentProvidersParams",
     "PaymentProvider",
     "PaymentProviderBrowser",
     "PaymentProviderBrowserWindow",
     "PaymentProviderCredentialsField",
     "RetrievePaymentProviderParams",
-    "RetrievePaymentProviderParamsSandboxMode",
 ]
 
 #: Same as `account_id`: `true` sandbox providers only, `false` production only. Not with `account_id`.
-RetrievePaymentProviderParamsSandboxMode: TypeAlias = Literal["true", "false"]
+BooleanText: TypeAlias = Literal["true", "false"]
 
 #: Values of `PaymentProviderBrowserWindow`.
 PaymentProviderBrowserWindow: TypeAlias = Literal["inline", "popup"]
@@ -36,7 +36,7 @@ class RetrievePaymentProviderParams(TypedDict, total=False):
     account_id: str
 
     #: Same as `account_id`: `true` sandbox providers only, `false` production only. Not with `account_id`.
-    sandbox_mode: RetrievePaymentProviderParamsSandboxMode
+    sandbox_mode: BooleanText
 
 
 class PaymentProvider(TypedDict, total=False):
@@ -89,7 +89,7 @@ class ListPaymentProvidersParams(TypedDict, total=False):
     account_id: str
 
     #: Same as `account_id`: `true` sandbox providers only, `false` production only. Not with `account_id`.
-    sandbox_mode: RetrievePaymentProviderParamsSandboxMode
+    sandbox_mode: BooleanText
 
     #: Matches identifier, name, family and method keys.
     query: str

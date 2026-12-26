@@ -373,7 +373,7 @@ class ProductPrices:
         *,
         request_options: Optional[RequestOptions] = None,
     ) -> ProductDeleteResult:
-        """System actor only. Only unreferenced, non-default prices can be deleted; archive the rest.
+        """Only unreferenced, non-default prices can be deleted; archive the rest.
 
         `DELETE /v1/products/{id}/prices/{price_id}`
         """
@@ -542,7 +542,7 @@ class ProductPricesWithRawResponse:
         *,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[ProductDeleteResult]:
-        """System actor only. Only unreferenced, non-default prices can be deleted; archive the rest.
+        """Only unreferenced, non-default prices can be deleted; archive the rest.
 
         `DELETE /v1/products/{id}/prices/{price_id}`
         """
@@ -713,7 +713,7 @@ class AsyncProductPrices:
         *,
         request_options: Optional[RequestOptions] = None,
     ) -> ProductDeleteResult:
-        """System actor only. Only unreferenced, non-default prices can be deleted; archive the rest.
+        """Only unreferenced, non-default prices can be deleted; archive the rest.
 
         `DELETE /v1/products/{id}/prices/{price_id}`
         """
@@ -882,7 +882,7 @@ class AsyncProductPricesWithRawResponse:
         *,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[ProductDeleteResult]:
-        """System actor only. Only unreferenced, non-default prices can be deleted; archive the rest.
+        """Only unreferenced, non-default prices can be deleted; archive the rest.
 
         `DELETE /v1/products/{id}/prices/{price_id}`
         """

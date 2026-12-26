@@ -1,3 +1,22 @@
+# Upgrading from 1.0.0-rc.2
+
+| 1.0.0-rc.2 | Now |
+|---|---|
+| `amount="500"` on `checkout_sessions.update_amount`, customer credits (`max_amount` on `apply`), pending invoice items and invoice lines (also `unit_amount`) | `amount=500`, an integer in minor units |
+| `fixed_amount=2900`, `customer_input_min`, `customer_input_max`, `customer_input_preset` on payment links | `fixed_amount="2900"`, a string of digits |
+| `include_stats="true"`, `include_archived="true"` | `include_stats=True`, `include_archived=True` |
+| Any text for `guest` and `has_active_subscription` in `customers.list` | `"true"` or `"false"` (type `BooleanText`) |
+| Type `RetrievePaymentProviderParamsSandboxMode` | `BooleanText` |
+| `account.update(...)` returns `Account` | returns `AccountUpdateResult`, without the requirement fields |
+| `address`, `city`, `state`, `zip` on `customers.update` (the API ignored them) | `customers.addresses.create` and `customers.addresses.update` |
+| Any value for `billing_cycle_anchor` on subscriptions, `period_start` and `period_end` on invoice lines | ISO 8601 text with `Z` or a UTC offset, or `None` |
+| Type `CreatePaymentParamsPreferencesCard` in `payments.confirm` preferences | `ConfirmPaymentParamsPreferencesCard`: `authentication` is required in it |
+| A `False` query flag is left out | It is sent as `false`; leave the argument out to send nothing |
+
+`None` clears `name`, `phone` and `country` on `customers.update`, and `customer_input_min` or `customer_input_max` on
+`payment_links.update`. `account.retrieve` also returns `requirements_status`, `requirements` and `partner_suspension`. New methods:
+`payments.lookup_card` and `account.requirements.list`, `retrieve` and `submit`.
+
 # Upgrading from 1.0.0-rc.1
 
 The SDK is now generated from the HSRCPay OpenAPI document with sdkgen. It covers the current API, including customer
@@ -21,7 +40,7 @@ wallets, and changes the Python surface.
 | `products.prices.create(id, currency=..., amount=...)` | `products.prices.create(id, currencies=[{"currency": ..., "amount": ...}])` |
 | `payment_methods.create(kind=...)`, `meter_events.ingest(event=...)`, `ingest(events=[...])` | the body is the first argument: `create({"kind": ...})`, `ingest({...})`, `ingest({"events": [...]})` |
 | `payment_provider_configs.create(provider_options=...)` | `options=...` |
-| `sandbox_mode=True`, `include_archived=True` | `"true"` |
+| `sandbox_mode=True` | `sandbox_mode="true"` |
 | `routing_policy.save(...)` | `routing_policy.draft.save(document=...)`, then `routing_policy.draft.publish(...)` |
 | `POST` calls are sent once | they get a random `Idempotency-Key` and are retried; pass `max_retries: 0` to turn that off |
 | `hsrcpay.__version__` | `hsrcpay.VERSION` |

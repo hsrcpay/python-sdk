@@ -249,7 +249,7 @@ class PaymentProviderConfigs:
         account_id: Union[str, NotGiven] = NOT_GIVEN,
         page: Union[float, NotGiven] = NOT_GIVEN,
         limit: Union[float, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> SyncPage[PaymentProviderConfig]:
         """Paginated merchant connections (credentials masked, options, allowed capabilities) for the account.
@@ -381,7 +381,7 @@ class PaymentProviderConfigsWithRawResponse:
         account_id: Union[str, NotGiven] = NOT_GIVEN,
         page: Union[float, NotGiven] = NOT_GIVEN,
         limit: Union[float, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[SyncPage[PaymentProviderConfig]]:
         """Paginated merchant connections (credentials masked, options, allowed capabilities) for the account.
@@ -520,7 +520,7 @@ class AsyncPaymentProviderConfigs:
         account_id: Union[str, NotGiven] = NOT_GIVEN,
         page: Union[float, NotGiven] = NOT_GIVEN,
         limit: Union[float, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> AsyncPage[PaymentProviderConfig]:
         """Paginated merchant connections (credentials masked, options, allowed capabilities) for the account.
@@ -657,7 +657,7 @@ class AsyncPaymentProviderConfigsWithRawResponse:
         account_id: Union[str, NotGiven] = NOT_GIVEN,
         page: Union[float, NotGiven] = NOT_GIVEN,
         limit: Union[float, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[AsyncPage[PaymentProviderConfig]]:
         """Paginated merchant connections (credentials masked, options, allowed capabilities) for the account.

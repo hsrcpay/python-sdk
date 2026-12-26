@@ -9,7 +9,7 @@ subscriptions, invoices, metering, entitlements, reports and webhooks, with type
 and asyncio clients. It is generated from the HSRCPay OpenAPI document with
 [sdkgen](https://github.com/hsrcpay/sdk-generator), like the other server SDKs.
 
-Coming from 1.0.0-rc.1? See [UPGRADING.md](UPGRADING.md).
+Coming from an earlier release candidate? See [UPGRADING.md](UPGRADING.md).
 
 ## Install
 
@@ -65,7 +65,7 @@ asyncio.run(main())
 
 | Resource | Methods |
 |---|---|
-| `payments` | `create`, `retrieve`, `list`, `confirm`, `prepare`, `continue_`, `capture`, `cancel`, `refund`, `accept`, `apply_wallet`, `remove_wallet`, `methods`, `timeline` |
+| `payments` | `create`, `retrieve`, `list`, `confirm`, `prepare`, `continue_`, `capture`, `cancel`, `refund`, `accept`, `apply_wallet`, `remove_wallet`, `methods`, `timeline`, `lookup_card` |
 | `payments.preparations` | `retrieve` |
 | `charges` | `retrieve`, `list` |
 | `refunds` | `retrieve`, `list` |
@@ -111,6 +111,7 @@ asyncio.run(main())
 | `account` | `retrieve`, `update`, `delete` |
 | `account.settings` | `retrieve`, `update`, `audit` |
 | `account.activity` | `list`, `retrieve` |
+| `account.requirements` | `list`, `retrieve`, `submit` |
 | `account.branding` | `retrieve` |
 | `account.checkout_configuration` | `retrieve`, `update`, `reset` |
 | `webhooks` | `list`, `create`, `retrieve`, `update`, `delete`, `secret` |

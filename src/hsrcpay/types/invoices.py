@@ -128,14 +128,22 @@ class CreateInvoiceParamsLine(TypedDict, total=False):
     description: Required[str]
     quantity: Optional[float]
     quantity_decimal: Optional[Any]
-    unit_amount: Optional[Any]
-    amount: Required[Any]
+
+    #: Minor units.
+    unit_amount: Optional[int]
+
+    #: Minor units.
+    amount: Required[int]
     currency: Required[Currency]
     subscription_id: Optional[str]
     subscription_item_id: Optional[str]
     price_id: Optional[str]
-    period_start: Optional[Any]
-    period_end: Optional[Any]
+
+    #: ISO-8601 instant. Start of the period the line covers; shown on the invoice.
+    period_start: Optional[str]
+
+    #: ISO-8601 instant. End of the period the line covers, not before `period_start`.
+    period_end: Optional[str]
     meter_id: Optional[str]
     usage_quantity: Optional[Any]
     usage_period_start: Optional[Any]
@@ -153,6 +161,8 @@ class CreateInvoiceParams(TypedDict, total=False):
     subscription_id: Optional[str]
     reason: PendingInvoiceItemInvoiceResultReason
     currency: Required[Currency]
+
+    #: ISO-8601 instant the customer pays by; without it the billing settings decide when the invoice is finalized. A past one makes the invoice overdue as soon as it is open. An invoice that is charged automatically cannot be finalized before it.
     due_at: Optional[str]
     description: Optional[str]
     metadata: Metadata
@@ -162,6 +172,8 @@ class CreateInvoiceParams(TypedDict, total=False):
 class UpdateInvoiceParamsInvoice(TypedDict, total=False):
     """`UpdateInvoiceParamsInvoice`."""
 
+
+    #: ISO-8601 instant the customer pays by; without it the billing settings decide when the invoice is finalized. A past one makes the invoice overdue as soon as it is open. An invoice that is charged automatically cannot be finalized before it.
     due_at: Optional[str]
     description: Optional[str]
     collection_behavior: Optional[PendingInvoiceItemInvoiceResultCollectionBehavior]
@@ -231,14 +243,22 @@ class UpdateInvoiceLineItemParamsLine(TypedDict, total=False):
     description: str
     quantity: Optional[float]
     quantity_decimal: Optional[Any]
-    unit_amount: Optional[Any]
-    amount: Any
+
+    #: Minor units.
+    unit_amount: Optional[int]
+
+    #: Minor units.
+    amount: int
     currency: Currency
     subscription_id: Optional[str]
     subscription_item_id: Optional[str]
     price_id: Optional[str]
-    period_start: Optional[Any]
-    period_end: Optional[Any]
+
+    #: ISO-8601 instant. Start of the period the line covers; shown on the invoice.
+    period_start: Optional[str]
+
+    #: ISO-8601 instant. End of the period the line covers, not before `period_start`.
+    period_end: Optional[str]
     meter_id: Optional[str]
     usage_quantity: Optional[Any]
     usage_period_start: Optional[Any]
@@ -258,12 +278,20 @@ class AddInvoiceLineItemParams(TypedDict, total=False):
     type: Required[PendingInvoiceItemInvoiceResultLineType]
     description: Required[str]
     quantity: float
-    unit_amount: Optional[Any]
-    amount: Required[Any]
+
+    #: Minor units.
+    unit_amount: Optional[int]
+
+    #: Minor units.
+    amount: Required[int]
     currency: Required[Currency]
     subscription_id: Optional[str]
     subscription_item_id: Optional[str]
     price_id: Optional[str]
-    period_start: Optional[Any]
-    period_end: Optional[Any]
+
+    #: ISO-8601 instant. Start of the period the line covers; shown on the invoice.
+    period_start: Optional[str]
+
+    #: ISO-8601 instant. End of the period the line covers, not before `period_start`.
+    period_end: Optional[str]
     metadata: Metadata

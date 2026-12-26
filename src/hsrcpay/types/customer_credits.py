@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Optional
 
 from typing_extensions import Literal, Required, TypeAlias, TypedDict
 
@@ -83,7 +83,9 @@ class IssueCustomerCreditParams(TypedDict, total=False):
     """`IssueCustomerCreditParams`."""
 
     currency: Required[Currency]
-    amount: Required[Any]
+
+    #: Minor units.
+    amount: Required[int]
     reason: Required[CustomerCreditTransactionReason]
     subscription_change_id: Optional[str]
     metadata: Metadata
@@ -93,13 +95,17 @@ class ApplyCustomerCreditParams(TypedDict, total=False):
     """`ApplyCustomerCreditParams`."""
 
     invoice_id: Required[str]
-    max_amount: Any
+
+    #: Minor units.
+    max_amount: int
 
 
 class AdjustCustomerCreditParams(TypedDict, total=False):
     """`AdjustCustomerCreditParams`."""
 
     currency: Required[Currency]
-    amount: Required[Any]
+
+    #: Minor units; negative takes credit away.
+    amount: Required[int]
     reason: CustomerCreditTransactionReason
     metadata: Metadata

@@ -351,6 +351,10 @@ class EntitlementGrants:
         """Grants a feature value to a customer. `mode` is `add` (combined with subscription entitlements) or `replace` (overrides them). Credit features also write a GRANT ledger entry.
 
         `POST /v1/customers/{id}/entitlement-grants`
+
+        Args:
+            starts_at: ISO-8601 instant.
+            expires_at: ISO-8601 instant.
         """
         request = _customers_entitlements_grants_create(
             customer_id,
@@ -421,6 +425,10 @@ class EntitlementGrantsWithRawResponse:
         """Grants a feature value to a customer. `mode` is `add` (combined with subscription entitlements) or `replace` (overrides them). Credit features also write a GRANT ledger entry.
 
         `POST /v1/customers/{id}/entitlement-grants`
+
+        Args:
+            starts_at: ISO-8601 instant.
+            expires_at: ISO-8601 instant.
         """
         request = _customers_entitlements_grants_create(
             customer_id,
@@ -493,6 +501,10 @@ class AsyncEntitlementGrants:
         """Grants a feature value to a customer. `mode` is `add` (combined with subscription entitlements) or `replace` (overrides them). Credit features also write a GRANT ledger entry.
 
         `POST /v1/customers/{id}/entitlement-grants`
+
+        Args:
+            starts_at: ISO-8601 instant.
+            expires_at: ISO-8601 instant.
         """
         request = _customers_entitlements_grants_create(
             customer_id,
@@ -563,6 +575,10 @@ class AsyncEntitlementGrantsWithRawResponse:
         """Grants a feature value to a customer. `mode` is `add` (combined with subscription entitlements) or `replace` (overrides them). Credit features also write a GRANT ledger entry.
 
         `POST /v1/customers/{id}/entitlement-grants`
+
+        Args:
+            starts_at: ISO-8601 instant.
+            expires_at: ISO-8601 instant.
         """
         request = _customers_entitlements_grants_create(
             customer_id,

@@ -21,7 +21,7 @@ from .._http import (
 )
 
 if TYPE_CHECKING:
-    from ..types.payment_providers import PaymentProvider, RetrievePaymentProviderParamsSandboxMode
+    from ..types.payment_providers import BooleanText, PaymentProvider
     from ..types.payments import CreatePaymentParamsPreferencesMethodKind
 
 __all__ = [
@@ -89,7 +89,7 @@ class PaymentProviders:
         self,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        sandbox_mode: Union[RetrievePaymentProviderParamsSandboxMode, NotGiven] = NOT_GIVEN,
+        sandbox_mode: Union[BooleanText, NotGiven] = NOT_GIVEN,
         query: Union[str, NotGiven] = NOT_GIVEN,
         method_kind: Union[CreatePaymentParamsPreferencesMethodKind, NotGiven] = NOT_GIVEN,
         method_key: Union[str, NotGiven] = NOT_GIVEN,
@@ -126,7 +126,7 @@ class PaymentProviders:
         payment_provider_id: str,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        sandbox_mode: Union[RetrievePaymentProviderParamsSandboxMode, NotGiven] = NOT_GIVEN,
+        sandbox_mode: Union[BooleanText, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> PaymentProvider:
         """One provider definition: fields, schemas, ingest and capabilities.
@@ -154,7 +154,7 @@ class PaymentProvidersWithRawResponse:
         self,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        sandbox_mode: Union[RetrievePaymentProviderParamsSandboxMode, NotGiven] = NOT_GIVEN,
+        sandbox_mode: Union[BooleanText, NotGiven] = NOT_GIVEN,
         query: Union[str, NotGiven] = NOT_GIVEN,
         method_kind: Union[CreatePaymentParamsPreferencesMethodKind, NotGiven] = NOT_GIVEN,
         method_key: Union[str, NotGiven] = NOT_GIVEN,
@@ -191,7 +191,7 @@ class PaymentProvidersWithRawResponse:
         payment_provider_id: str,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        sandbox_mode: Union[RetrievePaymentProviderParamsSandboxMode, NotGiven] = NOT_GIVEN,
+        sandbox_mode: Union[BooleanText, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[PaymentProvider]:
         """One provider definition: fields, schemas, ingest and capabilities.
@@ -221,7 +221,7 @@ class AsyncPaymentProviders:
         self,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        sandbox_mode: Union[RetrievePaymentProviderParamsSandboxMode, NotGiven] = NOT_GIVEN,
+        sandbox_mode: Union[BooleanText, NotGiven] = NOT_GIVEN,
         query: Union[str, NotGiven] = NOT_GIVEN,
         method_kind: Union[CreatePaymentParamsPreferencesMethodKind, NotGiven] = NOT_GIVEN,
         method_key: Union[str, NotGiven] = NOT_GIVEN,
@@ -258,7 +258,7 @@ class AsyncPaymentProviders:
         payment_provider_id: str,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        sandbox_mode: Union[RetrievePaymentProviderParamsSandboxMode, NotGiven] = NOT_GIVEN,
+        sandbox_mode: Union[BooleanText, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> PaymentProvider:
         """One provider definition: fields, schemas, ingest and capabilities.
@@ -286,7 +286,7 @@ class AsyncPaymentProvidersWithRawResponse:
         self,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        sandbox_mode: Union[RetrievePaymentProviderParamsSandboxMode, NotGiven] = NOT_GIVEN,
+        sandbox_mode: Union[BooleanText, NotGiven] = NOT_GIVEN,
         query: Union[str, NotGiven] = NOT_GIVEN,
         method_kind: Union[CreatePaymentParamsPreferencesMethodKind, NotGiven] = NOT_GIVEN,
         method_key: Union[str, NotGiven] = NOT_GIVEN,
@@ -323,7 +323,7 @@ class AsyncPaymentProvidersWithRawResponse:
         payment_provider_id: str,
         *,
         account_id: Union[str, NotGiven] = NOT_GIVEN,
-        sandbox_mode: Union[RetrievePaymentProviderParamsSandboxMode, NotGiven] = NOT_GIVEN,
+        sandbox_mode: Union[BooleanText, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[PaymentProvider]:
         """One provider definition: fields, schemas, ingest and capabilities.

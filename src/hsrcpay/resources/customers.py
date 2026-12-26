@@ -43,6 +43,7 @@ if TYPE_CHECKING:
         PendingInvoiceItem,
         PendingInvoiceItemInvoiceResult,
     )
+    from ..types.payment_providers import BooleanText
     from ..types.payments import ListPaymentsParamsCustomerOp, ListPaymentsParamsOrderDirection
     from ..types.shared import Currency, Metadata
 
@@ -162,32 +163,11 @@ def _customers_list(
     )
 
 
-def _customers_update(
-    customer_id: str,
-    name: Any,
-    email: Any,
-    phone: Any,
-    address: Any,
-    city: Any,
-    state: Any,
-    zip: Any,
-    country: Any,
-    metadata: Any,
-) -> Request:
+def _customers_update(customer_id: str, name: Any, email: Any, phone: Any, country: Any, metadata: Any) -> Request:
     return prepare(
         "PATCH",
         f"/v1/customers/{path_param(customer_id, 'customer_id')}",
-        {
-            "name": name,
-            "email": email,
-            "phone": phone,
-            "address": address,
-            "city": city,
-            "state": state,
-            "zip": zip,
-            "country": country,
-            "metadata": metadata,
-        },
+        {"name": name, "email": email, "phone": phone, "country": country, "metadata": metadata},
         model="UpdateCustomerParams",
         label="customers.update params",
         empty_body=True,
@@ -414,7 +394,7 @@ class Customers:
         self,
         customer_id: str,
         *,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> Customer:
         """Returns one customer by id with optional `include_payment_methods` expansion.
@@ -441,9 +421,9 @@ class Customers:
         phone: Union[str, NotGiven] = NOT_GIVEN,
         phone_op: Union[ListPaymentsParamsCustomerOp, NotGiven] = NOT_GIVEN,
         country: Union[str, NotGiven] = NOT_GIVEN,
-        guest: Union[str, NotGiven] = NOT_GIVEN,
-        has_active_subscription: Union[str, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        guest: Union[BooleanText, NotGiven] = NOT_GIVEN,
+        has_active_subscription: Union[BooleanText, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         created_from: Union[str, NotGiven] = NOT_GIVEN,
         created_to: Union[str, NotGiven] = NOT_GIVEN,
         search: Union[str, NotGiven] = NOT_GIVEN,
@@ -496,22 +476,18 @@ class Customers:
         self,
         customer_id: str,
         *,
-        name: Union[str, NotGiven] = NOT_GIVEN,
+        name: Union[Optional[str], NotGiven] = NOT_GIVEN,
         email: Union[str, NotGiven] = NOT_GIVEN,
-        phone: Union[str, NotGiven] = NOT_GIVEN,
-        address: Union[str, NotGiven] = NOT_GIVEN,
-        city: Union[str, NotGiven] = NOT_GIVEN,
-        state: Union[str, NotGiven] = NOT_GIVEN,
-        zip: Union[str, NotGiven] = NOT_GIVEN,
-        country: Union[str, NotGiven] = NOT_GIVEN,
+        phone: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        country: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> Customer:
-        """Partial update of profile, contact, address fields, and metadata.
+        """Partial update of profile, contact and metadata. A field left out keeps its value; `null` clears `name`, `phone` or `country`. Addresses have their own routes under `/v1/customers/{id}/addresses`.
 
         `PATCH /v1/customers/{id}`
         """
-        request = _customers_update(customer_id, name, email, phone, address, city, state, zip, country, metadata)
+        request = _customers_update(customer_id, name, email, phone, country, metadata)
         return cast("Customer", self._http.call(request, request_options))
 
     def delete(self, customer_id: str, *, request_options: Optional[RequestOptions] = None) -> None:
@@ -576,7 +552,7 @@ class CustomersWithRawResponse:
         self,
         customer_id: str,
         *,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[Customer]:
         """Returns one customer by id with optional `include_payment_methods` expansion.
@@ -603,9 +579,9 @@ class CustomersWithRawResponse:
         phone: Union[str, NotGiven] = NOT_GIVEN,
         phone_op: Union[ListPaymentsParamsCustomerOp, NotGiven] = NOT_GIVEN,
         country: Union[str, NotGiven] = NOT_GIVEN,
-        guest: Union[str, NotGiven] = NOT_GIVEN,
-        has_active_subscription: Union[str, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        guest: Union[BooleanText, NotGiven] = NOT_GIVEN,
+        has_active_subscription: Union[BooleanText, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         created_from: Union[str, NotGiven] = NOT_GIVEN,
         created_to: Union[str, NotGiven] = NOT_GIVEN,
         search: Union[str, NotGiven] = NOT_GIVEN,
@@ -658,22 +634,18 @@ class CustomersWithRawResponse:
         self,
         customer_id: str,
         *,
-        name: Union[str, NotGiven] = NOT_GIVEN,
+        name: Union[Optional[str], NotGiven] = NOT_GIVEN,
         email: Union[str, NotGiven] = NOT_GIVEN,
-        phone: Union[str, NotGiven] = NOT_GIVEN,
-        address: Union[str, NotGiven] = NOT_GIVEN,
-        city: Union[str, NotGiven] = NOT_GIVEN,
-        state: Union[str, NotGiven] = NOT_GIVEN,
-        zip: Union[str, NotGiven] = NOT_GIVEN,
-        country: Union[str, NotGiven] = NOT_GIVEN,
+        phone: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        country: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[Customer]:
-        """Partial update of profile, contact, address fields, and metadata.
+        """Partial update of profile, contact and metadata. A field left out keeps its value; `null` clears `name`, `phone` or `country`. Addresses have their own routes under `/v1/customers/{id}/addresses`.
 
         `PATCH /v1/customers/{id}`
         """
-        request = _customers_update(customer_id, name, email, phone, address, city, state, zip, country, metadata)
+        request = _customers_update(customer_id, name, email, phone, country, metadata)
         return cast("APIResponse[Customer]", self._http.call_raw(request, request_options))
 
     def delete(self, customer_id: str, *, request_options: Optional[RequestOptions] = None) -> APIResponse[None]:
@@ -740,7 +712,7 @@ class AsyncCustomers:
         self,
         customer_id: str,
         *,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> Customer:
         """Returns one customer by id with optional `include_payment_methods` expansion.
@@ -767,9 +739,9 @@ class AsyncCustomers:
         phone: Union[str, NotGiven] = NOT_GIVEN,
         phone_op: Union[ListPaymentsParamsCustomerOp, NotGiven] = NOT_GIVEN,
         country: Union[str, NotGiven] = NOT_GIVEN,
-        guest: Union[str, NotGiven] = NOT_GIVEN,
-        has_active_subscription: Union[str, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        guest: Union[BooleanText, NotGiven] = NOT_GIVEN,
+        has_active_subscription: Union[BooleanText, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         created_from: Union[str, NotGiven] = NOT_GIVEN,
         created_to: Union[str, NotGiven] = NOT_GIVEN,
         search: Union[str, NotGiven] = NOT_GIVEN,
@@ -822,22 +794,18 @@ class AsyncCustomers:
         self,
         customer_id: str,
         *,
-        name: Union[str, NotGiven] = NOT_GIVEN,
+        name: Union[Optional[str], NotGiven] = NOT_GIVEN,
         email: Union[str, NotGiven] = NOT_GIVEN,
-        phone: Union[str, NotGiven] = NOT_GIVEN,
-        address: Union[str, NotGiven] = NOT_GIVEN,
-        city: Union[str, NotGiven] = NOT_GIVEN,
-        state: Union[str, NotGiven] = NOT_GIVEN,
-        zip: Union[str, NotGiven] = NOT_GIVEN,
-        country: Union[str, NotGiven] = NOT_GIVEN,
+        phone: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        country: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> Customer:
-        """Partial update of profile, contact, address fields, and metadata.
+        """Partial update of profile, contact and metadata. A field left out keeps its value; `null` clears `name`, `phone` or `country`. Addresses have their own routes under `/v1/customers/{id}/addresses`.
 
         `PATCH /v1/customers/{id}`
         """
-        request = _customers_update(customer_id, name, email, phone, address, city, state, zip, country, metadata)
+        request = _customers_update(customer_id, name, email, phone, country, metadata)
         return cast("Customer", await self._http.call(request, request_options))
 
     async def delete(self, customer_id: str, *, request_options: Optional[RequestOptions] = None) -> None:
@@ -902,7 +870,7 @@ class AsyncCustomersWithRawResponse:
         self,
         customer_id: str,
         *,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[Customer]:
         """Returns one customer by id with optional `include_payment_methods` expansion.
@@ -929,9 +897,9 @@ class AsyncCustomersWithRawResponse:
         phone: Union[str, NotGiven] = NOT_GIVEN,
         phone_op: Union[ListPaymentsParamsCustomerOp, NotGiven] = NOT_GIVEN,
         country: Union[str, NotGiven] = NOT_GIVEN,
-        guest: Union[str, NotGiven] = NOT_GIVEN,
-        has_active_subscription: Union[str, NotGiven] = NOT_GIVEN,
-        include_stats: Union[str, NotGiven] = NOT_GIVEN,
+        guest: Union[BooleanText, NotGiven] = NOT_GIVEN,
+        has_active_subscription: Union[BooleanText, NotGiven] = NOT_GIVEN,
+        include_stats: Union[bool, NotGiven] = NOT_GIVEN,
         created_from: Union[str, NotGiven] = NOT_GIVEN,
         created_to: Union[str, NotGiven] = NOT_GIVEN,
         search: Union[str, NotGiven] = NOT_GIVEN,
@@ -984,22 +952,18 @@ class AsyncCustomersWithRawResponse:
         self,
         customer_id: str,
         *,
-        name: Union[str, NotGiven] = NOT_GIVEN,
+        name: Union[Optional[str], NotGiven] = NOT_GIVEN,
         email: Union[str, NotGiven] = NOT_GIVEN,
-        phone: Union[str, NotGiven] = NOT_GIVEN,
-        address: Union[str, NotGiven] = NOT_GIVEN,
-        city: Union[str, NotGiven] = NOT_GIVEN,
-        state: Union[str, NotGiven] = NOT_GIVEN,
-        zip: Union[str, NotGiven] = NOT_GIVEN,
-        country: Union[str, NotGiven] = NOT_GIVEN,
+        phone: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        country: Union[Optional[str], NotGiven] = NOT_GIVEN,
         metadata: Union[Metadata, NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> APIResponse[Customer]:
-        """Partial update of profile, contact, address fields, and metadata.
+        """Partial update of profile, contact and metadata. A field left out keeps its value; `null` clears `name`, `phone` or `country`. Addresses have their own routes under `/v1/customers/{id}/addresses`.
 
         `PATCH /v1/customers/{id}`
         """
-        request = _customers_update(customer_id, name, email, phone, address, city, state, zip, country, metadata)
+        request = _customers_update(customer_id, name, email, phone, country, metadata)
         return cast("APIResponse[Customer]", await self._http.call_raw(request, request_options))
 
     async def delete(self, customer_id: str, *, request_options: Optional[RequestOptions] = None) -> APIResponse[None]:
@@ -1412,7 +1376,7 @@ class PendingInvoiceItems:
         key: str,
         group_key: str,
         description: str,
-        amount: Any,
+        amount: int,
         currency: Currency,
         subscription_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         occurred_at: Union[str, NotGiven] = NOT_GIVEN,
@@ -1424,6 +1388,10 @@ class PendingInvoiceItems:
         """Adds a charge (positive amount) or credit (negative amount) to the customer's next invoice. Items with the same group_key become one line. The same key returns the existing item.
 
         `POST /v1/customers/{id}/pending-invoice-items`
+
+        Args:
+            amount: Minor units.
+            occurred_at: ISO-8601 instant.
         """
         request = _customers_pending_invoice_items_add(
             customer_id,
@@ -1502,7 +1470,7 @@ class PendingInvoiceItemsWithRawResponse:
         key: str,
         group_key: str,
         description: str,
-        amount: Any,
+        amount: int,
         currency: Currency,
         subscription_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         occurred_at: Union[str, NotGiven] = NOT_GIVEN,
@@ -1514,6 +1482,10 @@ class PendingInvoiceItemsWithRawResponse:
         """Adds a charge (positive amount) or credit (negative amount) to the customer's next invoice. Items with the same group_key become one line. The same key returns the existing item.
 
         `POST /v1/customers/{id}/pending-invoice-items`
+
+        Args:
+            amount: Minor units.
+            occurred_at: ISO-8601 instant.
         """
         request = _customers_pending_invoice_items_add(
             customer_id,
@@ -1594,7 +1566,7 @@ class AsyncPendingInvoiceItems:
         key: str,
         group_key: str,
         description: str,
-        amount: Any,
+        amount: int,
         currency: Currency,
         subscription_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         occurred_at: Union[str, NotGiven] = NOT_GIVEN,
@@ -1606,6 +1578,10 @@ class AsyncPendingInvoiceItems:
         """Adds a charge (positive amount) or credit (negative amount) to the customer's next invoice. Items with the same group_key become one line. The same key returns the existing item.
 
         `POST /v1/customers/{id}/pending-invoice-items`
+
+        Args:
+            amount: Minor units.
+            occurred_at: ISO-8601 instant.
         """
         request = _customers_pending_invoice_items_add(
             customer_id,
@@ -1684,7 +1660,7 @@ class AsyncPendingInvoiceItemsWithRawResponse:
         key: str,
         group_key: str,
         description: str,
-        amount: Any,
+        amount: int,
         currency: Currency,
         subscription_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         occurred_at: Union[str, NotGiven] = NOT_GIVEN,
@@ -1696,6 +1672,10 @@ class AsyncPendingInvoiceItemsWithRawResponse:
         """Adds a charge (positive amount) or credit (negative amount) to the customer's next invoice. Items with the same group_key become one line. The same key returns the existing item.
 
         `POST /v1/customers/{id}/pending-invoice-items`
+
+        Args:
+            amount: Minor units.
+            occurred_at: ISO-8601 instant.
         """
         request = _customers_pending_invoice_items_add(
             customer_id,

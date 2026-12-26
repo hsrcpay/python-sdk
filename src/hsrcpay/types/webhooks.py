@@ -55,7 +55,7 @@ class ListWebhooksParams(TypedDict, total=False):
     account_id: str
 
     #: `true` adds `stats`: the success rate of the last 24 hours and the failed deliveries waiting for a retry.
-    include_stats: str
+    include_stats: bool
 
 
 class CreateWebhookParams(TypedDict, total=False):

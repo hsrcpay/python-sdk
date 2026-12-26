@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.0-rc.3](https://github.com/hsrcpay/python-sdk/compare/v1.0.0-rc.2...v1.0.0-rc.3) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* (1) amounts on checkout_sessions.update_amount, customer credits, pending invoice items and invoice lines are integers in minor units, not text; (2) payment link amounts are strings of digits, such as "2900"; (3) include_stats and include_archived are booleans; (4) guest and has_active_subscription take only "true" or "false"; (5) a query flag set to False is sent as false, leave it out to send nothing; (6) address, city, state and zip are gone from customers.update, use customers.addresses; (7) billing_cycle_anchor, period_start and period_end are ISO 8601 text with Z or a UTC offset; (8) preferences.card has its own type on payments.confirm, with a required authentication; (9) the type RetrievePaymentProviderParamsSandboxMode is now BooleanText; (10) account.update returns AccountUpdateResult, without the requirement fields.
+
+### Features
+
+* follow the current API, with account requirements and card lookup ([#8](https://github.com/hsrcpay/python-sdk/issues/8)) ([46c983f](https://github.com/hsrcpay/python-sdk/commit/46c983f8c489a5f56c4939703bce67cdb2f1cd5d))
+* regenerate from the HSRCPay API 2026-12-19 ([8d94cee](https://github.com/hsrcpay/python-sdk/commit/8d94cee942dd9b3d851a28161fa0eccb0d9b923d))
+* regenerate from the HSRCPay API 2026-12-19 ([3479515](https://github.com/hsrcpay/python-sdk/commit/34795158ff40f55e71e1136aa4c2d0ce0ac9d19c))
+
 ## [1.0.0-rc.2](https://github.com/hsrcpay/python-sdk/compare/v1.0.0-rc.1...v1.0.0-rc.2) (2026-12-22)
 
 

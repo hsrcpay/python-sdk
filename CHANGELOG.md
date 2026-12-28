@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.0.0-rc.4](https://github.com/hsrcpay/python-sdk/compare/v1.0.0-rc.3...v1.0.0-rc.4) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* the actor type of a connector is CONNECTOR ([#10](https://github.com/hsrcpay/python-sdk/issues/10))
+
+### Features
+
+* the actor type of a connector is CONNECTOR ([#10](https://github.com/hsrcpay/python-sdk/issues/10)) ([36c0c4c](https://github.com/hsrcpay/python-sdk/commit/36c0c4c83224fe1ca5fe354292a0eb3d5e12ad18))
+
 ## [1.0.0-rc.3](https://github.com/hsrcpay/python-sdk/compare/v1.0.0-rc.2...v1.0.0-rc.3) (2026-12-26)
 
 

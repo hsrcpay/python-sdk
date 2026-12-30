@@ -23,6 +23,7 @@ __all__ = [
     "DisputeEvidenceFileContentType",
     "DisputeEvidenceFilePurpose",
     "DisputeReason",
+    "DisputeResponseChannel",
     "DisputeStatus",
     "ListDisputesParams",
     "RetrieveDisputeParams",
@@ -35,6 +36,9 @@ DisputeReason: TypeAlias = Literal["fraudulent", "duplicate", "product_not_recei
 
 #: Values of `DisputeStatus`.
 DisputeStatus: TypeAlias = Literal["needs_response", "under_review", "won", "lost"]
+
+#: Where the dispute is answered: `platform` through this API, `provider` in the provider's own panel.
+DisputeResponseChannel: TypeAlias = Literal["platform", "provider"]
 
 #: Values of `DisputeEvidenceFilePurpose`.
 DisputeEvidenceFilePurpose: TypeAlias = Literal["shipping_documentation", "delivery_proof", "customer_communication", "receipt", "other"]
@@ -70,6 +74,8 @@ class Dispute(TypedDict, total=False):
     #: ISO-8601 encoded timestamp string.
     evidence_due_by: Required[str]
     provider_reference: Required[Optional[str]]
+    payment_provider_config_id: Required[Optional[str]]
+    provider_identifier: Required[Optional[str]]
     metadata: Required[Metadata]
 
     #: ISO-8601 encoded timestamp string.
@@ -79,10 +85,22 @@ class Dispute(TypedDict, total=False):
     closed_at: Required[Optional[str]]
 
     #: ISO-8601 encoded timestamp string.
+    funds_withdrawn_at: Required[Optional[str]]
+
+    #: ISO-8601 encoded timestamp string.
+    funds_reinstated_at: Required[Optional[str]]
+
+    #: ISO-8601 encoded timestamp string.
     created_at: Required[str]
 
     #: ISO-8601 encoded timestamp string.
     updated_at: Required[str]
+
+    #: Where the dispute is answered: `platform` through this API, `provider` in the provider's own panel.
+    response_channel: Required[DisputeResponseChannel]
+
+    #: An answer was sent and the provider has not confirmed it yet; no other answer is taken until it does.
+    answer_unconfirmed: Required[bool]
 
     #: Disputed payment summary; present when `include_payment=true`.
     payment: Optional[RefundPayment]

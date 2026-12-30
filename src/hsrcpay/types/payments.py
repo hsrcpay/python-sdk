@@ -794,6 +794,8 @@ class PaymentConfirmResultConfirmResult(TypedDict, total=False):
 
     #: Orchestrator result list.
     results: Required[List[Any]]
+
+    #: With a publishable key the error is rewritten for the payer: no provider answer, a customer safe `error.platform` and `message_redacted: true`. Read the payment with a secret key for the original.
     latestResult: Any
 
     #: Hsrcpay next action (payments.next_action), a union on `type`: `three_ds_form` and `redirect` carry a one-time `url`, `qr` carries `data`, `push_transfer` carries `address`, `asset`, `network`, `amount`, `expires_at`, `client_confirm` carries `charge_id`, `driver`, `public_key`, `params` (run in the browser, then continue). Not the provider adapter nextAction inside `latestResult`.

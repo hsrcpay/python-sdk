@@ -142,6 +142,7 @@ Every failure raises a subclass of `HsrcpayError`:
 | `APIError` | The API answered with an error. Subclasses per status: `NotFoundError`, `RateLimitError`, ... Carries `status`, `error_code`, `details`, `request_id`, `retry_after`. |
 | `APIConnectionError` | The request never got an answer (DNS, TLS, reset). |
 | `APITimeoutError` | An attempt took longer than `timeout`. |
+| `OutcomeUnknownError` | An earlier attempt with the same idempotency key is still running. Repeat the call with `idempotency_key`. |
 
 `classify_error(error)` returns a pair: the `ErrorKind` (`invalid_request`, `authentication`, `rate_limited`, `server`,
 `network`, ...) and whether retrying can help. See [docs/errors.md](docs/errors.md).

@@ -11,6 +11,11 @@
 A `POST` without your own key gets a random one (`hsrc_...`), so a repeated attempt of one call is recognized by the API.
 Pass your own key to also cover a retry from your code.
 
+A 409 with `idempotency_key_in_use` means that an earlier attempt with the same key is still running, so the SDK waits and
+repeats the call with that key. If it is still running after the last retry, the call raises `OutcomeUnknownError`. That
+error, `APITimeoutError` and `APIConnectionError` carry the key in `idempotency_key`. The API may have applied such a call.
+Repeat it with that key; a new key can charge twice.
+
 ## Backoff
 
 - Attempts: `1 + max_retries` (default `max_retries=2`).
@@ -20,6 +25,8 @@ Pass your own key to also cover a retry from your code.
   through: the error is raised with `retry_after` set, so you can schedule the retry yourself.
 
 ## Settings
+
+Without a timeout of your own an attempt gets 30 seconds, and `payments.confirm`, `capture` and `refund` get 130.
 
 ```python
 hsrcpay = HsrcpayClient(timeout=10, max_retries=3, retry_delay=0.25)

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0-rc.5](https://github.com/hsrcpay/python-sdk/compare/v1.0.0-rc.4...v1.0.0-rc.5) (2026-12-30)
+
+
+### Features
+
+* unknown outcomes, longer payment timeouts and the current API ([#13](https://github.com/hsrcpay/python-sdk/issues/13)) ([fa11d85](https://github.com/hsrcpay/python-sdk/commit/fa11d8578fa8a0d68eeddabffb9855999d058125))
+
 ## [1.0.0-rc.4](https://github.com/hsrcpay/python-sdk/compare/v1.0.0-rc.3...v1.0.0-rc.4) (2026-12-28)
 
 
